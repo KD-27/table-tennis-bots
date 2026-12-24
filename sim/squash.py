@@ -1,5 +1,6 @@
 """Squash: two robots, one wall, first to 5 points.
 
+    python sim/squash.py              watch a match
     python sim/squash.py --test       10 matches with random starts
     python sim/squash.py --strategy   a robot that picks its shots, against one that hits at random
 
@@ -534,9 +535,14 @@ if __name__ == "__main__":
     a = argparse.ArgumentParser()
     a.add_argument("--test", action="store_true")
     a.add_argument("--strategy", action="store_true")
+    a.add_argument("--seed", type=int)
     a.add_argument("--starts", type=int, default=10)
     a.add_argument("--longest", type=float, default=180, help="s, give up on a match after this")
     a = a.parse_args()
     if a.test or a.strategy:
         raise SystemExit(0 if (test if a.test else strategy)(a.starts, a.longest) else 1)
-    raise SystemExit("The live window is not written yet. Use --test or --strategy.")
+    import time
+    import window
+    from squash import Squash as Game       # the same class that window.py sees
+    g, _, _ = window.run(int(time.time()) if a.seed is None else a.seed, Game, window.Court, "Squash: first to 5 points")
+    print("score:", g.points)

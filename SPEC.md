@@ -1,0 +1,35 @@
+# Table Tennis Bots: Specification v0.1
+
+**Status:** draft of 24 December 2026, waiting for approval. Simulation project: nothing will be built.
+
+## Goal
+
+Two identical wheeled robots pass a table tennis ball to each other through the air, each with a bat on a robot arm. Everything is designed in FreeCAD and tested in MuJoCo, for learning and as a demo.
+
+## Robot
+
+| Item | Specification |
+|---|---|
+| Base | Four-wheel swerve drive: every wheel steers and drives on its own |
+| Base size | 490 × 490 mm, 100 mm wheels |
+| Arm | 6 joints, 670 mm from shoulder to wrist |
+| Tool | Table tennis bat, 150 mm blade |
+| Weight | About 25 kg, estimated |
+
+## Ball
+
+Regulation size and weight: 40 mm, 2.7 g, with air drag.
+
+## Milestones
+
+| # | Milestone | Done when |
+|---|---|---|
+| 0 | Specs agreed | SPEC.md approved |
+| 1 | Robot in FreeCAD | All parts modelled, watertight and not cutting into each other |
+| 2 | Robots in MuJoCo | The base drives in any direction while turning, the arm follows a path, and the ball bounces and falls as calculated |
+| 3 | Passing the ball | At least 20 passes in a row from each of 10 random starts, without the ball touching the floor |
+| 4 | Version 1 release | Guide and demo video |
+
+## Not in version 1
+
+A table and net, cameras to find the ball, spin on the ball affecting its flight, and building the real robots.

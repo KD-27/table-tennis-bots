@@ -1,0 +1,19 @@
+# Private or unrelated local files
+.claude/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# FreeCAD temporary files
+*.FCBak
+*.FCStd1
+
+# Windows
+desktop.ini
+Thumbs.db
+
+# Generated files
+sim/out/
+MUJOCO_LOG.TXT

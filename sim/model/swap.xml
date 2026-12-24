@@ -46,6 +46,7 @@
     <material name="tyre" rgba="0.07 0.07 0.08 1"/>
     <material name="white" rgba="0.90 0.91 0.93 1"/>
     <material name="orange" rgba="0.95 0.50 0.08 1"/>
+    <material name="purple" rgba="0.58 0.28 0.85 1"/>
     <material name="green" rgba="0.15 0.68 0.32 1"/>
     <material name="blue" rgba="0.10 0.45 0.90 1"/>
     <material name="wood" rgba="0.78 0.60 0.36 1"/>
@@ -66,7 +67,7 @@
     <body name="A1_base" pos="-1.7 0.7 0.12" euler="0 0 0">
       <freejoint name="A1_free"/>
       <geom class="visual" mesh="chassis" material="chassis" mass="14.0"/>
-      <geom class="shell" type="box" size="0.245 0.245 0.03"/>
+      <geom name="A1_body1" class="shell" type="box" size="0.245 0.245 0.03"/>
       <site name="A1_base" size="0.005"/>
       <body name="A1_fork_FL" pos="0.175 0.175 -0.0700">
         <joint name="A1_steer_FL" axis="0 0 1" damping="0.05" armature="0.005"/>
@@ -110,14 +111,14 @@
         <body name="A1_link2" pos="0 0 0.18">
           <joint name="A1_j2" class="arm" axis="0 1 0" range="-110 110" actuatorfrcrange="-80 80"/>
           <geom class="visual" mesh="link2" material="white" mass="1.8"/>
-          <geom class="shell" type="capsule" size="0.03" fromto="0 0 0.04 0 0 0.31"/>
+          <geom name="A1_body2" class="shell" type="capsule" size="0.03" fromto="0 0 0.04 0 0 0.31"/>
           <body name="A1_link3" pos="0 0 0.35">
             <joint name="A1_j3" class="arm" axis="0 1 0" range="-150 150" actuatorfrcrange="-50 50"/>
             <geom class="visual" mesh="link3" material="orange" mass="0.9"/>
             <body name="A1_link4" pos="0 0 0.1">
               <joint name="A1_j4" class="arm" axis="0 0 1" range="-175 175" actuatorfrcrange="-15 15"/>
               <geom class="visual" mesh="link4" material="white" mass="0.7"/>
-              <geom class="shell" type="capsule" size="0.026" fromto="0 0 0 0 0 0.19"/>
+              <geom name="A1_body3" class="shell" type="capsule" size="0.026" fromto="0 0 0 0 0 0.19"/>
               <body name="A1_link5" pos="0 0 0.22">
                 <joint name="A1_j5" class="arm" axis="0 1 0" range="-120 120" actuatorfrcrange="-15 15"/>
                 <geom class="visual" mesh="link5" material="orange" mass="0.35"/>
@@ -139,7 +140,7 @@
     <body name="A2_base" pos="-1.7 -0.7 0.12" euler="0 0 0">
       <freejoint name="A2_free"/>
       <geom class="visual" mesh="chassis" material="chassis" mass="14.0"/>
-      <geom class="shell" type="box" size="0.245 0.245 0.03"/>
+      <geom name="A2_body1" class="shell" type="box" size="0.245 0.245 0.03"/>
       <site name="A2_base" size="0.005"/>
       <body name="A2_fork_FL" pos="0.175 0.175 -0.0700">
         <joint name="A2_steer_FL" axis="0 0 1" damping="0.05" armature="0.005"/>
@@ -183,14 +184,14 @@
         <body name="A2_link2" pos="0 0 0.18">
           <joint name="A2_j2" class="arm" axis="0 1 0" range="-110 110" actuatorfrcrange="-80 80"/>
           <geom class="visual" mesh="link2" material="white" mass="1.8"/>
-          <geom class="shell" type="capsule" size="0.03" fromto="0 0 0.04 0 0 0.31"/>
+          <geom name="A2_body2" class="shell" type="capsule" size="0.03" fromto="0 0 0.04 0 0 0.31"/>
           <body name="A2_link3" pos="0 0 0.35">
             <joint name="A2_j3" class="arm" axis="0 1 0" range="-150 150" actuatorfrcrange="-50 50"/>
             <geom class="visual" mesh="link3" material="green" mass="0.9"/>
             <body name="A2_link4" pos="0 0 0.1">
               <joint name="A2_j4" class="arm" axis="0 0 1" range="-175 175" actuatorfrcrange="-15 15"/>
               <geom class="visual" mesh="link4" material="white" mass="0.7"/>
-              <geom class="shell" type="capsule" size="0.026" fromto="0 0 0 0 0 0.19"/>
+              <geom name="A2_body3" class="shell" type="capsule" size="0.026" fromto="0 0 0 0 0 0.19"/>
               <body name="A2_link5" pos="0 0 0.22">
                 <joint name="A2_j5" class="arm" axis="0 1 0" range="-120 120" actuatorfrcrange="-15 15"/>
                 <geom class="visual" mesh="link5" material="green" mass="0.35"/>
@@ -212,7 +213,7 @@
     <body name="B1_base" pos="1.7 0.7 0.12" euler="0 0 180">
       <freejoint name="B1_free"/>
       <geom class="visual" mesh="chassis" material="chassis" mass="14.0"/>
-      <geom class="shell" type="box" size="0.245 0.245 0.03"/>
+      <geom name="B1_body1" class="shell" type="box" size="0.245 0.245 0.03"/>
       <site name="B1_base" size="0.005"/>
       <body name="B1_fork_FL" pos="0.175 0.175 -0.0700">
         <joint name="B1_steer_FL" axis="0 0 1" damping="0.05" armature="0.005"/>
@@ -256,14 +257,14 @@
         <body name="B1_link2" pos="0 0 0.18">
           <joint name="B1_j2" class="arm" axis="0 1 0" range="-110 110" actuatorfrcrange="-80 80"/>
           <geom class="visual" mesh="link2" material="white" mass="1.8"/>
-          <geom class="shell" type="capsule" size="0.03" fromto="0 0 0.04 0 0 0.31"/>
+          <geom name="B1_body2" class="shell" type="capsule" size="0.03" fromto="0 0 0.04 0 0 0.31"/>
           <body name="B1_link3" pos="0 0 0.35">
             <joint name="B1_j3" class="arm" axis="0 1 0" range="-150 150" actuatorfrcrange="-50 50"/>
             <geom class="visual" mesh="link3" material="blue" mass="0.9"/>
             <body name="B1_link4" pos="0 0 0.1">
               <joint name="B1_j4" class="arm" axis="0 0 1" range="-175 175" actuatorfrcrange="-15 15"/>
               <geom class="visual" mesh="link4" material="white" mass="0.7"/>
-              <geom class="shell" type="capsule" size="0.026" fromto="0 0 0 0 0 0.19"/>
+              <geom name="B1_body3" class="shell" type="capsule" size="0.026" fromto="0 0 0 0 0 0.19"/>
               <body name="B1_link5" pos="0 0 0.22">
                 <joint name="B1_j5" class="arm" axis="0 1 0" range="-120 120" actuatorfrcrange="-15 15"/>
                 <geom class="visual" mesh="link5" material="blue" mass="0.35"/>
@@ -285,7 +286,7 @@
     <body name="B2_base" pos="1.7 -0.7 0.12" euler="0 0 180">
       <freejoint name="B2_free"/>
       <geom class="visual" mesh="chassis" material="chassis" mass="14.0"/>
-      <geom class="shell" type="box" size="0.245 0.245 0.03"/>
+      <geom name="B2_body1" class="shell" type="box" size="0.245 0.245 0.03"/>
       <site name="B2_base" size="0.005"/>
       <body name="B2_fork_FL" pos="0.175 0.175 -0.0700">
         <joint name="B2_steer_FL" axis="0 0 1" damping="0.05" armature="0.005"/>
@@ -329,14 +330,14 @@
         <body name="B2_link2" pos="0 0 0.18">
           <joint name="B2_j2" class="arm" axis="0 1 0" range="-110 110" actuatorfrcrange="-80 80"/>
           <geom class="visual" mesh="link2" material="white" mass="1.8"/>
-          <geom class="shell" type="capsule" size="0.03" fromto="0 0 0.04 0 0 0.31"/>
+          <geom name="B2_body2" class="shell" type="capsule" size="0.03" fromto="0 0 0.04 0 0 0.31"/>
           <body name="B2_link3" pos="0 0 0.35">
             <joint name="B2_j3" class="arm" axis="0 1 0" range="-150 150" actuatorfrcrange="-50 50"/>
             <geom class="visual" mesh="link3" material="blue" mass="0.9"/>
             <body name="B2_link4" pos="0 0 0.1">
               <joint name="B2_j4" class="arm" axis="0 0 1" range="-175 175" actuatorfrcrange="-15 15"/>
               <geom class="visual" mesh="link4" material="white" mass="0.7"/>
-              <geom class="shell" type="capsule" size="0.026" fromto="0 0 0 0 0 0.19"/>
+              <geom name="B2_body3" class="shell" type="capsule" size="0.026" fromto="0 0 0 0 0 0.19"/>
               <body name="B2_link5" pos="0 0 0.22">
                 <joint name="B2_j5" class="arm" axis="0 1 0" range="-120 120" actuatorfrcrange="-15 15"/>
                 <geom class="visual" mesh="link5" material="blue" mass="0.35"/>

@@ -65,6 +65,8 @@ class Robot:
         self.order_v = np.zeros(3)          # base: world vx, vy, turn rate
         self.last_v = np.zeros(3)
         self.saturated = 0
+        self.dt, self.hold = CONTROL_DT, False      # hold: keep the last orders to the wheels
+        self.reach = None                   # m from shoulder to blade; None: no limit
 
     # --- what the robot knows about itself -------------------------------
     @property
@@ -72,6 +74,11 @@ class Robot:
         q = self.w.d.qpos[self.free_q:self.free_q + 7]
         yaw = math.atan2(2 * (q[3] * q[6] + q[4] * q[5]), 1 - 2 * (q[5] ** 2 + q[6] ** 2))
         return np.array([q[0], q[1], yaw])
+
+    @property
+    def tilt(self):
+        """How far the base leans, in degrees."""
+        return math.degrees(math.acos(max(-1.0, min(1.0, self.w.d.xmat[self.body][8]))))
 
     @property
     def velocity(self):
@@ -98,7 +105,7 @@ class Robot:
         c, s = math.cos(yaw), math.sin(yaw)
         to_body = np.array([[c, s], [-s, c]])
         v = to_body @ self.order_v[:2]
-        a = to_body @ np.clip((self.order_v[:2] - self.last_v[:2]) / CONTROL_DT, -8, 8)
+        a = to_body @ np.clip((self.order_v[:2] - self.last_v[:2]) / self.dt, -8, 8)
         self.last_v = self.order_v.copy()
         turn = self.order_v[2]
         for i, (_, r) in enumerate(MODULES):
@@ -123,6 +130,16 @@ class Robot:
         """Order the bat's place, velocity, facing direction and its rate of change."""
         d = self.w.d
         p, _, n = self.bat()
+        if self.reach:                              # never ask for a straight arm
+            x, y, yaw = self.pose
+            shoulder = np.array([x + D.ARM_X * math.cos(yaw), y + D.ARM_X * math.sin(yaw),
+                                 D.CHASSIS_Z + D.J1_Z + D.J2_Z])
+            arm = pos - shoulder
+            far = math.sqrt(arm @ arm)
+            if far > self.reach:
+                out = arm / far
+                pos = shoulder + out * self.reach
+                vel = vel - max(0.0, vel @ out) * out
         # two directions across the bat; turning about its own normal is free
         t1 = cross(n, [0, 1, 0] if abs(n[1]) < 0.8 else [1, 0, 0])
         t1 /= math.sqrt(t1 @ t1)
@@ -138,11 +155,21 @@ class Robot:
         qd = inv @ want + (EYE6 - inv @ Ja) @ rest
         # ease off near a joint's limit
         qd = np.clip(qd, 10 * (self.lo + 0.05 - q), 10 * (self.hi - 0.05 - q))
-        qd = np.clip(qd, -12, 12)
+        self._turn_joints(np.clip(qd, -12, 12))
+
+    def untwist(self):
+        """Turn every joint straight back towards the ready pose. True when nearly there."""
+        off = Q_READY - self.w.d.qpos[self.aq]
+        self._turn_joints(np.clip(6 * off, -5, 5))
+        return np.abs(off).max() < 0.2
+
+    def _turn_joints(self, qd):
+        """Arm motor torques for these joint speeds."""
+        d = self.w.d
         first = self.av[0]                          # the arm's joints are consecutive
         M = self.w.M[first:first + 6, first:first + 6]
         tau = M @ (self.K_VEL * (qd - d.qvel[self.av])) + d.qfrc_bias[self.av]
-        self.saturated += bool((np.abs(tau) > self.tau_max).any())
+        self.saturated += round(self.dt / CONTROL_DT) * bool((np.abs(tau) > self.tau_max).any())
         d.ctrl[self.aa] = np.clip(tau, -self.tau_max, self.tau_max)
 
 
@@ -160,6 +187,7 @@ class World:
         self.ball_q = [self.m.joint(n).qposadr[0] for n in names]
         self.ball_v = [self.m.joint(n).dofadr[0] for n in names]
         self.robots = [Robot(self, r[0]) for r in robots]
+        self.wind = np.zeros(3)             # m/s, moves the balls but not the robots
         self.reset()
 
     def reset(self):
@@ -206,10 +234,12 @@ class World:
     def step(self):
         """Advance one control step (2 ms). Give the robots their orders first."""
         for r in self.robots:
-            r._swerve()
+            if not r.hold:
+                r._swerve()
         speeds = [(b, self.d.qvel[v:v + 3]) for b, v in zip(self.ball_body, self.ball_v)]
         for _ in range(self.sub):
             for body, v in speeds:
-                self.d.xfrc_applied[body, :3] = -D.BALL_M * flight.DRAG * math.sqrt(v @ v) * v
+                u = v - self.wind
+                self.d.xfrc_applied[body, :3] = -D.BALL_M * flight.DRAG * math.sqrt(u @ u) * u
             mujoco.mj_step(self.m, self.d)
         mujoco.mj_fullM(self.m, self.d, self.M)

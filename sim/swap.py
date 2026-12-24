@@ -24,9 +24,11 @@ from rally import DT, Player, Rally, Volley
 BEAT = 1.20                     # s between hits, for both balls
 SWAP_TIME = 1.40                # s for the bases to change places
 ROAM = (0.08, 0.15)             # passes wander less than in the two-robot game
-FRONT, BACK = 0.35, -0.45       # m, how far each robot steps out of line to pass
+FRONT, BACK = 0.44, -0.34       # m, how far each robot steps out of line to pass
 TUCK = np.array([0.32, 0.0, 0.74])      # bat held close to the robot while it crosses
 TUCK_FACE = np.array([0.35, 0.0, 0.94])
+READY = np.array([0.45, 0.0, 0.74])     # and here while it waits: a swing starts and ends high
+READY_FACE = np.array([0.5, 0.0, 0.866])
 
 
 def ease(s):
@@ -41,67 +43,115 @@ def bulge(s):
 
 
 class Swapper(Player):
-    """A player that can also change lanes."""
-    BRAKE = 0.22            # s to bring the bat back in after a hit
+    """A player that can also change places.
+
+    Between swings its bat rides along with the base, so it never trails behind.
+    """
+    HEIGHT = 0.52           # m; hitting lower leaves room to slow the bat down afterwards
     WIND_UP = 0.5           # passes are higher here; a longer swing would dip the bat too far
+    FOLLOW = 0.45           # s to end a follow-through: stopping the arm quickly tips the robot
+
+    HOLD = 0.25             # s, how firmly the resting bat is held in place
 
     def __init__(self, robot, home_x, home_y):
         super().__init__(robot, home_x, home_y)
         self.move, self.slip = None, 0.0        # slip: furthest the base got from its path
+        self.riding, self.now, self.rest_from, self.last_act = False, 0.0, -9.0, -DT
+        robot.reach = 0.80                      # a straight arm could bend the wrong way,
+        robot.lo = robot.lo.copy()
+        robot.lo[2] = math.radians(12)          # and so could an elbow near zero
+
+    def rest(self):
+        super().rest()
+        self.rest_from = self.now
 
     def change_lane(self, now, y, seconds, aside):
-        self.home = np.array([self.home[0], y])
-        self.rest()
-        pose = self.r.pose
-        self.move = dict(start=now, seconds=seconds, aside=aside, pose=pose)
-        # from here the bat's path is kept relative to the base, which is what moves
-        out, v, spin = self._turn(pose[2]), self.r.velocity, self.r.velocity[2]
-        arm = self.place.p - [pose[0], pose[1], 0]
+        self.travel(now, [self.home[0], y], self.yaw0, seconds, [aside, 0])
+
+    def travel(self, now, home, facing, seconds, aside=(0, 0), turns=0):
+        """Go to a new home. aside: how far the path bulges (x, y). turns: extra full spins."""
+        self.home, self.yaw0 = np.array(home, float), facing
+        super().rest()
+        self.move = dict(start=now, seconds=seconds, aside=np.array([*aside, 0.0]), turns=turns, pose=self.r.pose)
+
+    # --- the bat's path, kept relative to the base or to the world ------------
+    def _frame(self):
+        x, y, yaw = self.r.pose
+        c, s = math.cos(yaw), math.sin(yaw)
+        v = self.r.velocity
+        return (np.array([[c, -s, 0], [s, c, 0], [0, 0, 1.0]]), np.array([x, y, 0]),
+                np.array([v[0], v[1], 0]), np.array([0, 0, v[2]]))
+
+    def board(self):
+        """From the world to the base."""
+        out, at, v, spin = self._frame()
+        arm = self.place.p - at
         self.place.p = out.T @ arm
-        self.place.v = out.T @ (self.place.v - [v[0], v[1], 0] - R.cross([0, 0, spin], arm))
-        self.face.v = out.T @ (self.face.v - R.cross([0, 0, spin], self.face.p))
+        self.place.v = out.T @ (self.place.v - v - R.cross(spin, arm))
+        self.face.v = out.T @ (self.face.v - R.cross(spin, self.face.p))
         self.face.p = out.T @ self.face.p
         self.place.a, self.face.a = out.T @ self.place.a, out.T @ self.face.a
+        self.riding = True
 
-    @staticmethod
-    def _turn(yaw):
-        c, s = math.cos(yaw), math.sin(yaw)
-        return np.array([[c, -s, 0], [s, c, 0], [0, 0, 1.0]])
+    def in_world(self):
+        """Bat place, velocity, facing and its rate, carried along by the base."""
+        out, at, v, spin = self._frame()
+        arm, n = out @ self.place.p, out @ self.face.p
+        return (arm + at, out @ self.place.v + v + R.cross(spin, arm),
+                n, out @ self.face.v + R.cross(spin, n))
 
-    def act(self, now):
+    def leave(self):
+        """From the base to the world."""
+        out = self._frame()[0]
+        self.place.a, self.face.a = out @ self.place.a, out @ self.face.a
+        self.place.p, self.place.v, self.face.p, self.face.v = self.in_world()
+        self.riding = False
+
+    def go(self):
         if not self.move:
-            return super().act(now)
+            return super().go()
         m = self.move
-        s = min(1.0, (now - m["start"]) / m["seconds"])
+        s = min(1.0, (self.now - m["start"]) / m["seconds"])
         (e, de), (b, db) = ease(s), bulge(s)
         way = np.array([*self.home, self.yaw0]) - m["pose"]
-        way[2] = R.wrap(way[2])
-        ref = m["pose"] + way * e + [m["aside"] * b, 0, 0]
-        vel = (way * de + [m["aside"] * db, 0, 0]) / m["seconds"]
+        way[2] = R.wrap(way[2]) + 2 * math.pi * m["turns"]
+        ref = m["pose"] + way * e + m["aside"] * b
+        vel = (way * de + m["aside"] * db) / m["seconds"]
         err = ref - self.r.pose
         err[2] = R.wrap(err[2])
         self.slip = max(self.slip, float(np.hypot(*err[:2])))
         self.v_cmd = vel + 6 * err
         self.r.drive(*self.v_cmd)
-        # stop the follow-through quickly, or the arm ends up straight and may bend the wrong way
-        left = self.BRAKE
-        self.place.toward(TUCK, np.zeros(3), left)
-        self.face.toward(TUCK_FACE, np.zeros(3), left)
-        # bat order in the world: carried along by the base
-        pose, v = self.r.pose, self.r.velocity
-        out, spin = self._turn(pose[2]), np.array([0, 0, v[2]])
-        arm = out @ self.place.p
-        p = arm + [pose[0], pose[1], 0]
-        vp = out @ self.place.v + [v[0], v[1], 0] + R.cross(spin, arm)
-        n = out @ self.face.p
-        size = np.linalg.norm(n)
-        dn = (out @ self.face.v + R.cross(spin, n)) / size
-        n = n / size
-        self.r.swing(p, vp, n, dn - (dn @ n) * n)
         if s >= 1:
             self.move = None
-            self.place.p, self.place.v, self.place.a = p, vp, np.zeros(3)
-            self.face.p, self.face.v, self.face.a = n, dn, np.zeros(3)
+
+    def play(self, now):
+        if self.plan and not self.move and self.plan["at"] - now < self.WIND_UP:
+            if self.riding:
+                self.leave()
+            return super().play(now)
+        if not self.riding:
+            self.board()
+        soon = max(self.HOLD, self.rest_from + self.FOLLOW - now)
+        place, face = (TUCK, TUCK_FACE) if self.move else (READY, READY_FACE)
+        self.place.toward(place, np.zeros(3), soon, self.dt)
+        self.face.toward(face, np.zeros(3), soon, self.dt)
+        p, v, n, dn = self.in_world()
+        size = math.sqrt(n @ n)
+        n, dn = n / size, dn / size
+        self.r.swing(p, v, n, dn - (dn @ n) * n)
+
+    def act(self, now):
+        # A resting arm gets orders every second step. That halves the computing,
+        # so the game keeps up with real time.
+        steps = round((now - self.last_act) / DT)
+        self.r.hold = self.riding and steps < 2
+        if self.r.hold:
+            return
+        self.dt = self.r.dt = steps * DT
+        self.last_act = now
+        self.now = now
+        super().act(now)
 
 
 class SwapVolley(Volley):
@@ -153,7 +203,7 @@ def play(job):
         top = max(top, *(float(np.linalg.norm(p.r.velocity[:2])) for p in g.left))
     return dict(seed=seed, swap_time=swap_time, passes=[v.passes for v in g.volleys], swaps=g.swaps,
                 ended=g.over or ("robots touched" if g.crashes else "still going"), seconds=round(g.t, 1),
-                parts_that_collided=sorted(g.crashes), closest_bases_m=round(g.closest, 2),
+                parts_that_collided=sorted(g.crashes), most_tilt_deg=round(g.tilt, 1), closest_bases_m=round(g.closest, 2),
                 furthest_off_path_mm=round(1000 * max(p.slip for p in g.left)),
                 top_base_speed=round(top, 2),
                 worst_off_centre_mm=round(1000 * max((h["off_centre"] for h in g.log), default=0), 1),

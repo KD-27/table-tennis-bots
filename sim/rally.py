@@ -38,8 +38,8 @@ ROAM = np.array([0.12, 0.30])       # passes are aimed up to this far off centre
 class Tracker:
     """Kalman filter for the ball: position readings in, position and velocity out."""
 
-    def __init__(self, pos, rng):
-        self.rng = rng
+    def __init__(self, pos, rng, unsteady=1e-6):
+        self.rng, self.unsteady = rng, unsteady         # unsteady: how much to expect wind and knocks
         self.x = np.r_[pos, 0, 0, 0].astype(float)
         self.P = np.diag([1e-5] * 3 + [0.3] * 3)
 
@@ -55,7 +55,7 @@ class Tracker:
         F = np.eye(6)
         F[:3, 3:] = np.eye(3) * dt
         F[3:, 3:] *= 1 - flight.DRAG * np.linalg.norm(v) * dt
-        self.P = F @ self.P @ F.T + np.diag([1e-9] * 3 + [1e-6] * 3)
+        self.P = F @ self.P @ F.T + np.diag([1e-9] * 3 + [self.unsteady] * 3)
         z = true_pos + self.rng.normal(0, NOISE, 3)
         K = self.P[:, :3] @ np.linalg.inv(self.P[:3, :3] + np.eye(3) * NOISE ** 2)
         x = np.r_[p, v]
@@ -69,18 +69,21 @@ class Glide:
     def __init__(self, p):
         self.p, self.v, self.a = np.array(p, float), np.zeros(3), np.zeros(3)
 
-    def toward(self, p, v, t):
+    def toward(self, p, v, t, dt=DT):
         if t < 0.012:                               # arrived: keep the final speed
             self.v, self.a = np.array(v, float), np.zeros(3)
         else:
             j = 60 * (p - self.p) / t ** 3 - (36 * self.v + 24 * v) / t ** 2 - 9 * self.a / t
-            self.a = self.a + j * DT
-            self.v = self.v + self.a * DT
-        self.p = self.p + self.v * DT
+            self.a = self.a + j * dt
+            self.v = self.v + self.a * dt
+        self.p = self.p + self.v * dt
 
 
 class Player:
+    HEIGHT = HIT_HEIGHT     # m, where this player meets the ball
     WIND_UP = 9.0           # s before a hit when the arm may start its swing (9: at once)
+
+    dt = DT                 # s between two calls of act()
 
     def __init__(self, robot, home_x, home_y=0.0):
         self.r, self.home = robot, np.array([home_x, home_y])
@@ -96,14 +99,14 @@ class Player:
 
     def spot(self):
         """Middle of the zone where this robot likes to hit."""
-        return np.array([self.home[0] + self.side * REACH, self.home[1], HIT_HEIGHT])
+        return np.array([self.home[0] + self.side * REACH, self.home[1], self.HEIGHT])
 
     def think(self, now, x, target, flight_time):
         """Plan the hit from the estimated ball state.
 
         flight_time(t) says how long the ball should fly after a hit at time t.
         """
-        m = flight.meet(x[:3], x[3:], HIT_HEIGHT)
+        m = flight.meet(x[:3], x[3:], self.HEIGHT)
         if m is None:
             return
         t, p, v_in = m
@@ -125,7 +128,11 @@ class Player:
         self.goal = np.array([*self.home, self.yaw0])
 
     def act(self, now):
-        # base: head for the goal, slowing down in time to stop there
+        self.go()
+        self.play(now)
+
+    def go(self):
+        """Head for the goal, slowing down in time to stop there."""
         e = self.goal - self.r.pose
         e[2] = R.wrap(e[2])
         d = np.linalg.norm(e[:2])
@@ -135,11 +142,13 @@ class Player:
         want[2] = np.clip(6 * e[2], -2.5, 2.5)
         dv = want - self.v_cmd
         step = np.linalg.norm(dv[:2])
-        dv[:2] *= min(1, 5.0 * DT / (step + 1e-12))
-        dv[2] = np.clip(dv[2], -12 * DT, 12 * DT)
+        dv[:2] *= min(1, 5.0 * self.dt / (step + 1e-12))
+        dv[2] = np.clip(dv[2], -12 * self.dt, 12 * self.dt)
         self.v_cmd = self.v_cmd + dv
         self.r.drive(*(self.v_cmd if d > 0.004 or np.abs(self.v_cmd).max() > 0.02 or abs(e[2]) > .02 else np.zeros(3)))
-        # bat
+
+    def play(self, now):
+        """Swing at the ball, or hold the bat ready."""
         left = self.plan["at"] - now if self.plan else 99
         if left < self.WIND_UP:
             self.place.toward(self.plan["bat"], self.plan["vel"], left)
@@ -163,7 +172,7 @@ class Volley:
         self.roam, self.i, self.beat = np.asarray(roam), ball, beat
         start = players[0].spot() + [*rng.uniform(-0.12, 0.12, 2), 1.1]
         world.put_ball(start, [*rng.uniform(-0.1, 0.1, 2), 0], ball)
-        self.first = flight.meet(start, np.zeros(3), HIT_HEIGHT)[0]     # time of the first hit
+        self.first = flight.meet(start, np.zeros(3), players[0].HEIGHT)[0]     # time of the first hit
         self.track = Tracker(start, rng)
         self.active, self.t, self.touching = 0, 0.0, False
         self.hits, self.log, self.over = 0, [], None
@@ -173,6 +182,13 @@ class Volley:
     def passes(self):
         """A pass counts once the other robot has hit the ball."""
         return max(0, self.hits - 1)
+
+    def my_turn(self):
+        """May this ball's receiver plan for it now? (It may have another ball to play first.)"""
+        return True
+
+    def next_player(self):
+        return 1 - self.active
 
     def pick(self):
         off = self.rng.uniform(-1, 1, 2) * self.roam
@@ -192,7 +208,7 @@ class Volley:
             self.track.see(self.w.ball_state(self.i)[0], SEE_EVERY)
             if self.check and self.t - self.check["t"] > 0.2:
                 self.learn()
-            if k % self.PLAN_EVERY == 0 and not (me.plan and me.plan["at"] - self.t < 0.05):
+            if self.my_turn() and k % self.PLAN_EVERY == 0 and not (me.plan and me.plan["at"] - self.t < 0.05):
                 me.think(self.t, self.track.x, self.target, self.flight_time)
 
     def after(self, k):
@@ -224,7 +240,7 @@ class Volley:
         me.rest()
         self.log.append(dict(t=self.t, robot=me.r.name, off_centre=float(self.offset),
                              timing=float(self.t - plan["at"])))
-        self.active = 1 - self.active
+        self.active = self.next_player()
         self.target = self.pick()
 
     def learn(self):
@@ -232,7 +248,7 @@ class Volley:
         c, self.check = self.check, None
         _, v = flight.fly(c["pos"], c["plan"]["out"], self.t - c["t"])
         c["player"].bias += 0.35 * (self.track.x[3:] - v)
-        m = flight.meet(*self.w.ball_state(self.i), HIT_HEIGHT)
+        m = flight.meet(*self.w.ball_state(self.i), self.players[0].HEIGHT)
         if m:
             self.log[-1]["miss"] = float(np.linalg.norm(m[1][:2] - c["plan"]["target"][:2]))
 
@@ -244,7 +260,7 @@ class Rally:
     def __init__(self, seed=0, roam=ROAM, world=None):
         self.w = world or R.World(self.SCENE)
         self.w.reset()
-        self.k, self.crashes = 0, set()
+        self.k, self.crashes, self.tilt = 0, set(), 0.0
         self.set_up(np.random.default_rng(seed), roam)
 
     def set_up(self, rng, roam):
@@ -276,6 +292,7 @@ class Rally:
         self.w.step()
         self.k += 1
         self.crashes |= self.w.crashes()
+        self.tilt = max(self.tilt, *(r.tilt for r in self.w.robots))
         for v in self.volleys:
             v.after(self.k)
 
@@ -292,7 +309,7 @@ def play(args):
                 aim_error_mm=round(1000 * float(np.mean(miss)), 1) if miss else None,
                 worst_off_centre_mm=round(1000 * max((h["off_centre"] for h in g.log), default=0), 1),
                 top_base_speed=round(float(speed), 2),
-                parts_that_collided=sorted(g.crashes),
+                parts_that_collided=sorted(g.crashes), most_tilt_deg=round(g.tilt, 1),
                 torque_limited_ms=round(1000 * DT * sum(r.saturated for r in g.w.robots)))
 
 

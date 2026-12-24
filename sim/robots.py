@@ -147,16 +147,19 @@ class Robot:
 
 
 class World:
-    def __init__(self):
-        self.m = mujoco.MjModel.from_xml_path(build_scene.main())
+    def __init__(self, which="scene"):
+        self.m = mujoco.MjModel.from_xml_path(build_scene.main(which))
         self.d = mujoco.MjData(self.m)
         self.M = np.zeros((self.m.nv, self.m.nv))
         self.sub = round(CONTROL_DT / self.m.opt.timestep)
-        self.ball_body = self.m.body("ball").id
-        self.ball_geom, self.floor = self.m.geom("ball").id, self.m.geom("floor").id
-        self.ball_q = self.m.joint("ball").qposadr[0]
-        self.ball_v = self.m.joint("ball").dofadr[0]
-        self.robots = [Robot(self, r) for r in build_scene.ROBOTS]
+        robots, balls = build_scene.SCENES[which]
+        self.floor = self.m.geom("floor").id
+        names = [b[0] for b in balls]
+        self.ball_body = [self.m.body(n).id for n in names]
+        self.ball_geom = [self.m.geom(n).id for n in names]
+        self.ball_q = [self.m.joint(n).qposadr[0] for n in names]
+        self.ball_v = [self.m.joint(n).dofadr[0] for n in names]
+        self.robots = [Robot(self, r[0]) for r in robots]
         self.reset()
 
     def reset(self):
@@ -171,41 +174,42 @@ class World:
         mujoco.mj_forward(self.m, self.d)
         mujoco.mj_fullM(self.m, self.d, self.M)
 
+    def ball_state(self, i=0):
+        """Exact position and velocity of a ball."""
+        q, v = self.ball_q[i], self.ball_v[i]
+        return self.d.qpos[q:q + 3].copy(), self.d.qvel[v:v + 3].copy()
+
     @property
     def ball(self):
-        """Exact position and velocity of the ball."""
-        return (self.d.qpos[self.ball_q:self.ball_q + 3].copy(),
-                self.d.qvel[self.ball_v:self.ball_v + 3].copy())
+        return self.ball_state(0)
 
-    def put_ball(self, pos, vel=(0, 0, 0)):
-        self.d.qpos[self.ball_q:self.ball_q + 7] = [*pos, 1, 0, 0, 0]
-        self.d.qvel[self.ball_v:self.ball_v + 6] = [*vel, 0, 0, 0]
+    def put_ball(self, pos, vel=(0, 0, 0), i=0):
+        q, v = self.ball_q[i], self.ball_v[i]
+        self.d.qpos[q:q + 7] = [*pos, 1, 0, 0, 0]
+        self.d.qvel[v:v + 6] = [*vel, 0, 0, 0]
         self.refresh()
 
-    def ball_touches(self):
-        """Names of what the ball is touching now."""
-        out = set()
-        for c in self.d.contact[:self.d.ncon]:
-            pair = {int(c.geom1), int(c.geom2)}
-            if self.ball_geom in pair and c.dist < 0:
-                out.add(self.m.geom((pair - {self.ball_geom}).pop()).name)
-        return out
+    def ball_touches(self, i=0):
+        """Names of what a ball is touching now."""
+        ball, con = self.ball_geom[i], self.d.contact
+        return {self.m.geom(b if a == ball else a).name
+                for (a, b), gap in zip(con.geom.tolist(), con.dist.tolist())
+                if gap < 0 and ball in (a, b)}
 
     def crashes(self):
         """Pairs of robot parts that touch each other now (tyres on the floor don't count)."""
-        out = set()
-        for c in self.d.contact[:self.d.ncon]:
-            g = (int(c.geom1), int(c.geom2))
-            if self.floor not in g and self.ball_geom not in g and c.dist < 0:
-                out.add(tuple(sorted(self.m.body(self.m.geom_bodyid[i]).name for i in g)))
-        return out
+        con, skip = self.d.contact, {self.floor, *self.ball_geom}
+        return {tuple(sorted(self.m.body(self.m.geom_bodyid[g]).name for g in pair))
+                for pair, gap in zip(con.geom.tolist(), con.dist.tolist())
+                if gap < 0 and not skip & set(pair)}
 
     def step(self):
         """Advance one control step (2 ms). Give the robots their orders first."""
         for r in self.robots:
             r._swerve()
-        v = self.d.qvel[self.ball_v:self.ball_v + 3]
+        speeds = [(b, self.d.qvel[v:v + 3]) for b, v in zip(self.ball_body, self.ball_v)]
         for _ in range(self.sub):
-            self.d.xfrc_applied[self.ball_body, :3] = -D.BALL_M * flight.DRAG * math.sqrt(v @ v) * v
+            for body, v in speeds:
+                self.d.xfrc_applied[body, :3] = -D.BALL_M * flight.DRAG * math.sqrt(v @ v) * v
             mujoco.mj_step(self.m, self.d)
         mujoco.mj_fullM(self.m, self.d, self.M)

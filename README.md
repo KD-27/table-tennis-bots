@@ -1,17 +1,20 @@
 # Table Tennis Bots
 
-Two robots that pass a table tennis ball to each other through the air. Each has a four-wheel swerve base, a 6-joint arm and a bat.
+Robots that pass table tennis balls to each other through the air, and swap places while the balls are flying. Each has a four-wheel swerve base, a 6-joint arm and a bat.
 
 > [!WARNING]
 > **Simulation project.** Everything here is designed and tested in simulation. Nothing has been built.
 
-![Two robots passing a ball to each other](media/rally.webp)
+![Four robots and two balls: the two left robots swap places after every hit](media/swap.webp)
 
 **What the simulation shows**
 
-- Every one of 10 random starts reached 20 passes without a drop
+- **Two robots, one ball:** every one of 10 random starts reached 20 passes without a drop
+- **Four robots, two balls:** the left robots swapped places 90 times in 10 random starts, without a drop or a collision
 - The longest rally tried, one minute, had 62 passes and was still going
 - The bases drive and turn to reach each ball while the arms swing
+
+![Two robots passing one ball](media/rally.webp)
 
 - [**Run it yourself**](GUIDE.md)
 - [Specification](SPEC.md)

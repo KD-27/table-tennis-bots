@@ -21,7 +21,7 @@
       <geom type="cylinder" contype="2" conaffinity="0" group="3" mass="0" friction="1.0 0.005 0.0001"/>
     </default>
     <default class="blade">
-      <geom type="cylinder" contype="0" conaffinity="0" group="3" mass="0" rgba="0.8 0.1 0.1 0.3"/>
+      <geom type="cylinder" contype="1" conaffinity="1" group="3" mass="0" rgba="0.8 0.1 0.1 0.3"/>
     </default>
     <default class="arm">
       <joint damping="0.3" armature="0.03"/>
@@ -46,6 +46,7 @@
     <material name="tyre" rgba="0.07 0.07 0.08 1"/>
     <material name="white" rgba="0.90 0.91 0.93 1"/>
     <material name="orange" rgba="0.95 0.50 0.08 1"/>
+    <material name="green" rgba="0.15 0.68 0.32 1"/>
     <material name="blue" rgba="0.10 0.45 0.90 1"/>
     <material name="wood" rgba="0.78 0.60 0.36 1"/>
     <material name="red" rgba="0.80 0.07 0.07 1"/>
@@ -135,7 +136,6 @@
         </body>
       </body>
     </body>
-
     <body name="B_base" pos="1.7 0 0.12" euler="0 0 180">
       <freejoint name="B_free"/>
       <geom class="visual" mesh="chassis" material="chassis" mass="14.0"/>

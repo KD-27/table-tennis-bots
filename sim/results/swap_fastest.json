@@ -1,0 +1,302 @@
+[
+  {
+    "seed": 0,
+    "swap_time": 1.4,
+    "passes": [
+      6,
+      6
+    ],
+    "swaps": 4,
+    "ended": "still going",
+    "seconds": 8.0,
+    "parts_that_collided": [],
+    "closest_bases_m": 0.82,
+    "furthest_off_path_mm": 73,
+    "top_base_speed": 2.26,
+    "worst_off_centre_mm": 2.5,
+    "hits_together_ms": 18,
+    "torque_limited_ms": 0
+  },
+  {
+    "seed": 1,
+    "swap_time": 1.4,
+    "passes": [
+      6,
+      6
+    ],
+    "swaps": 4,
+    "ended": "still going",
+    "seconds": 8.0,
+    "parts_that_collided": [],
+    "closest_bases_m": 0.81,
+    "furthest_off_path_mm": 72,
+    "top_base_speed": 2.24,
+    "worst_off_centre_mm": 2.1,
+    "hits_together_ms": 26,
+    "torque_limited_ms": 0
+  },
+  {
+    "seed": 2,
+    "swap_time": 1.4,
+    "passes": [
+      6,
+      6
+    ],
+    "swaps": 4,
+    "ended": "still going",
+    "seconds": 8.0,
+    "parts_that_collided": [],
+    "closest_bases_m": 0.8,
+    "furthest_off_path_mm": 71,
+    "top_base_speed": 2.18,
+    "worst_off_centre_mm": 2.0,
+    "hits_together_ms": 32,
+    "torque_limited_ms": 0
+  },
+  {
+    "seed": 0,
+    "swap_time": 1.2,
+    "passes": [
+      5,
+      6
+    ],
+    "swaps": 3,
+    "ended": "ball reached the floor",
+    "seconds": 7.8,
+    "parts_that_collided": [],
+    "closest_bases_m": 0.81,
+    "furthest_off_path_mm": 281,
+    "top_base_speed": 3.08,
+    "worst_off_centre_mm": 2.5,
+    "hits_together_ms": 18,
+    "torque_limited_ms": 724
+  },
+  {
+    "seed": 1,
+    "swap_time": 1.2,
+    "passes": [
+      3,
+      3
+    ],
+    "swaps": 2,
+    "ended": "robots touched",
+    "seconds": 4.7,
+    "parts_that_collided": [
+      [
+        "A1_base",
+        "A1_link4"
+      ]
+    ],
+    "closest_bases_m": 0.85,
+    "furthest_off_path_mm": 247,
+    "top_base_speed": 3.04,
+    "worst_off_centre_mm": 2.1,
+    "hits_together_ms": 26,
+    "torque_limited_ms": 54
+  },
+  {
+    "seed": 2,
+    "swap_time": 1.2,
+    "passes": [
+      5,
+      5
+    ],
+    "swaps": 3,
+    "ended": "robots touched",
+    "seconds": 7.1,
+    "parts_that_collided": [
+      [
+        "A2_base",
+        "A2_link4"
+      ]
+    ],
+    "closest_bases_m": 0.81,
+    "furthest_off_path_mm": 225,
+    "top_base_speed": 2.98,
+    "worst_off_centre_mm": 2.0,
+    "hits_together_ms": 8,
+    "torque_limited_ms": 8
+  },
+  {
+    "seed": 0,
+    "swap_time": 1.1,
+    "passes": [
+      1,
+      1
+    ],
+    "swaps": 1,
+    "ended": "robots touched",
+    "seconds": 2.7,
+    "parts_that_collided": [
+      [
+        "A2_base",
+        "A2_link4"
+      ]
+    ],
+    "closest_bases_m": 0.8,
+    "furthest_off_path_mm": 341,
+    "top_base_speed": 2.57,
+    "worst_off_centre_mm": 2.5,
+    "hits_together_ms": 2,
+    "torque_limited_ms": 122
+  },
+  {
+    "seed": 1,
+    "swap_time": 1.1,
+    "passes": [
+      2,
+      1
+    ],
+    "swaps": 1,
+    "ended": "ball reached the floor",
+    "seconds": 3.0,
+    "parts_that_collided": [],
+    "closest_bases_m": 0.84,
+    "furthest_off_path_mm": 293,
+    "top_base_speed": 3.2,
+    "worst_off_centre_mm": 2.1,
+    "hits_together_ms": 14,
+    "torque_limited_ms": 1024
+  },
+  {
+    "seed": 2,
+    "swap_time": 1.1,
+    "passes": [
+      5,
+      5
+    ],
+    "swaps": 3,
+    "ended": "robots touched",
+    "seconds": 7.2,
+    "parts_that_collided": [
+      [
+        "A2_bat",
+        "A2_link2"
+      ]
+    ],
+    "closest_bases_m": 0.81,
+    "furthest_off_path_mm": 309,
+    "top_base_speed": 2.98,
+    "worst_off_centre_mm": 2.0,
+    "hits_together_ms": 28,
+    "torque_limited_ms": 294
+  },
+  {
+    "seed": 0,
+    "swap_time": 1.0,
+    "passes": [
+      2,
+      1
+    ],
+    "swaps": 1,
+    "ended": "ball reached the floor",
+    "seconds": 3.0,
+    "parts_that_collided": [],
+    "closest_bases_m": 0.79,
+    "furthest_off_path_mm": 377,
+    "top_base_speed": 2.94,
+    "worst_off_centre_mm": 2.5,
+    "hits_together_ms": 2,
+    "torque_limited_ms": 800
+  },
+  {
+    "seed": 1,
+    "swap_time": 1.0,
+    "passes": [
+      2,
+      1
+    ],
+    "swaps": 1,
+    "ended": "ball reached the floor",
+    "seconds": 3.0,
+    "parts_that_collided": [],
+    "closest_bases_m": 0.81,
+    "furthest_off_path_mm": 416,
+    "top_base_speed": 3.46,
+    "worst_off_centre_mm": 3.8,
+    "hits_together_ms": 14,
+    "torque_limited_ms": 1234
+  },
+  {
+    "seed": 2,
+    "swap_time": 1.0,
+    "passes": [
+      2,
+      1
+    ],
+    "swaps": 1,
+    "ended": "ball reached the floor",
+    "seconds": 3.0,
+    "parts_that_collided": [],
+    "closest_bases_m": 0.88,
+    "furthest_off_path_mm": 432,
+    "top_base_speed": 3.08,
+    "worst_off_centre_mm": 2.4,
+    "hits_together_ms": 0,
+    "torque_limited_ms": 1020
+  },
+  {
+    "seed": 0,
+    "swap_time": 0.9,
+    "passes": [
+      2,
+      2
+    ],
+    "swaps": 2,
+    "ended": "ball reached the floor",
+    "seconds": 3.4,
+    "parts_that_collided": [],
+    "closest_bases_m": 0.75,
+    "furthest_off_path_mm": 595,
+    "top_base_speed": 2.8,
+    "worst_off_centre_mm": 7.0,
+    "hits_together_ms": 14,
+    "torque_limited_ms": 1046
+  },
+  {
+    "seed": 1,
+    "swap_time": 0.9,
+    "passes": [
+      1,
+      1
+    ],
+    "swaps": 1,
+    "ended": "robots touched",
+    "seconds": 2.4,
+    "parts_that_collided": [
+      [
+        "A1_base",
+        "A1_link4"
+      ]
+    ],
+    "closest_bases_m": 0.75,
+    "furthest_off_path_mm": 545,
+    "top_base_speed": 3.47,
+    "worst_off_centre_mm": 2.1,
+    "hits_together_ms": 14,
+    "torque_limited_ms": 446
+  },
+  {
+    "seed": 2,
+    "swap_time": 0.9,
+    "passes": [
+      3,
+      3
+    ],
+    "swaps": 2,
+    "ended": "robots touched",
+    "seconds": 4.6,
+    "parts_that_collided": [
+      [
+        "A1_bat",
+        "A1_link2"
+      ]
+    ],
+    "closest_bases_m": 0.72,
+    "furthest_off_path_mm": 565,
+    "top_base_speed": 3.28,
+    "worst_off_centre_mm": 2.8,
+    "hits_together_ms": 8,
+    "torque_limited_ms": 544
+  }
+]

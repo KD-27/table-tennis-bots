@@ -1,0 +1,182 @@
+[
+  {
+    "seed": 0,
+    "swap_time": 1.4,
+    "passes": [
+      17,
+      17
+    ],
+    "swaps": 9,
+    "ended": "still going",
+    "seconds": 21.0,
+    "parts_that_collided": [],
+    "closest_bases_m": 0.78,
+    "furthest_off_path_mm": 78,
+    "top_base_speed": 2.26,
+    "worst_off_centre_mm": 2.5,
+    "hits_together_ms": 30,
+    "torque_limited_ms": 0
+  },
+  {
+    "seed": 1,
+    "swap_time": 1.4,
+    "passes": [
+      17,
+      17
+    ],
+    "swaps": 9,
+    "ended": "still going",
+    "seconds": 21.0,
+    "parts_that_collided": [],
+    "closest_bases_m": 0.81,
+    "furthest_off_path_mm": 79,
+    "top_base_speed": 2.26,
+    "worst_off_centre_mm": 2.1,
+    "hits_together_ms": 46,
+    "torque_limited_ms": 0
+  },
+  {
+    "seed": 2,
+    "swap_time": 1.4,
+    "passes": [
+      17,
+      17
+    ],
+    "swaps": 9,
+    "ended": "still going",
+    "seconds": 21.0,
+    "parts_that_collided": [],
+    "closest_bases_m": 0.78,
+    "furthest_off_path_mm": 71,
+    "top_base_speed": 2.21,
+    "worst_off_centre_mm": 2.0,
+    "hits_together_ms": 42,
+    "torque_limited_ms": 0
+  },
+  {
+    "seed": 3,
+    "swap_time": 1.4,
+    "passes": [
+      17,
+      17
+    ],
+    "swaps": 9,
+    "ended": "still going",
+    "seconds": 21.0,
+    "parts_that_collided": [],
+    "closest_bases_m": 0.76,
+    "furthest_off_path_mm": 75,
+    "top_base_speed": 2.31,
+    "worst_off_centre_mm": 1.9,
+    "hits_together_ms": 46,
+    "torque_limited_ms": 0
+  },
+  {
+    "seed": 4,
+    "swap_time": 1.4,
+    "passes": [
+      17,
+      17
+    ],
+    "swaps": 9,
+    "ended": "still going",
+    "seconds": 21.0,
+    "parts_that_collided": [],
+    "closest_bases_m": 0.79,
+    "furthest_off_path_mm": 74,
+    "top_base_speed": 2.28,
+    "worst_off_centre_mm": 2.5,
+    "hits_together_ms": 44,
+    "torque_limited_ms": 0
+  },
+  {
+    "seed": 5,
+    "swap_time": 1.4,
+    "passes": [
+      17,
+      17
+    ],
+    "swaps": 9,
+    "ended": "still going",
+    "seconds": 21.0,
+    "parts_that_collided": [],
+    "closest_bases_m": 0.75,
+    "furthest_off_path_mm": 71,
+    "top_base_speed": 2.29,
+    "worst_off_centre_mm": 1.6,
+    "hits_together_ms": 30,
+    "torque_limited_ms": 0
+  },
+  {
+    "seed": 6,
+    "swap_time": 1.4,
+    "passes": [
+      17,
+      17
+    ],
+    "swaps": 9,
+    "ended": "still going",
+    "seconds": 21.0,
+    "parts_that_collided": [],
+    "closest_bases_m": 0.73,
+    "furthest_off_path_mm": 75,
+    "top_base_speed": 2.27,
+    "worst_off_centre_mm": 2.1,
+    "hits_together_ms": 38,
+    "torque_limited_ms": 0
+  },
+  {
+    "seed": 7,
+    "swap_time": 1.4,
+    "passes": [
+      17,
+      17
+    ],
+    "swaps": 9,
+    "ended": "still going",
+    "seconds": 21.0,
+    "parts_that_collided": [],
+    "closest_bases_m": 0.84,
+    "furthest_off_path_mm": 59,
+    "top_base_speed": 2.21,
+    "worst_off_centre_mm": 2.4,
+    "hits_together_ms": 34,
+    "torque_limited_ms": 0
+  },
+  {
+    "seed": 8,
+    "swap_time": 1.4,
+    "passes": [
+      17,
+      17
+    ],
+    "swaps": 9,
+    "ended": "still going",
+    "seconds": 21.0,
+    "parts_that_collided": [],
+    "closest_bases_m": 0.74,
+    "furthest_off_path_mm": 66,
+    "top_base_speed": 2.23,
+    "worst_off_centre_mm": 1.8,
+    "hits_together_ms": 36,
+    "torque_limited_ms": 0
+  },
+  {
+    "seed": 9,
+    "swap_time": 1.4,
+    "passes": [
+      17,
+      17
+    ],
+    "swaps": 9,
+    "ended": "still going",
+    "seconds": 21.0,
+    "parts_that_collided": [],
+    "closest_bases_m": 0.78,
+    "furthest_off_path_mm": 64,
+    "top_base_speed": 2.24,
+    "worst_off_centre_mm": 2.0,
+    "hits_together_ms": 42,
+    "torque_limited_ms": 0
+  }
+]

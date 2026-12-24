@@ -4,9 +4,11 @@ How to run the robots on your own computer. Tested on Windows 11 with Python 3.1
 
 ## 1. Get ready
 
-You need [Python](https://www.python.org/downloads/). In PowerShell, inside this folder:
+You need [Git](https://git-scm.com) and [Python](https://www.python.org/downloads/). In PowerShell:
 
 ```powershell
+git clone https://github.com/KD-27/table-tennis-bots
+cd table-tennis-bots
 python -m venv .venv
 .venv\Scripts\pip install -r requirements.txt
 ```

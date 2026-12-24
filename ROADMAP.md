@@ -3,6 +3,7 @@
 We work through the milestones in order, without fixed deadlines. This page records when each one really started and finished.
 
 - **What each milestone needs:** [SPEC.md](SPEC.md#milestones)
+- **Tasks:** [open issues](https://github.com/KD-27/table-tennis-bots/issues), grouped by [milestone](https://github.com/KD-27/table-tennis-bots/milestones)
 
 | # | Milestone | Status | Started | Finished |
 |---|---|---|---|---|
@@ -14,9 +15,10 @@ We work through the milestones in order, without fixed deadlines. This page reco
 
 ## How we work
 
-1. Do each piece of work on its own branch.
-2. Check it against the milestone's "Done when" line before merging.
-3. When a milestone is finished, fill in its dates here and add a line to the log.
+1. Pick the next open issue in the current milestone.
+2. Do the work on its own branch and open a pull request that closes the issue.
+3. Check it against the issue's "Done when" line before merging.
+4. When a milestone's issues are all closed, fill in its dates here and add a line to the log.
 
 ## Log
 

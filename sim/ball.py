@@ -24,6 +24,21 @@ def _step(x, y, z, u, v, w, h):
             u - h * k * um, v - h * k * vm, w - h * (k * wm + G))
 
 
+
+def bounce(v, spin, normal, e, grip):
+    """Velocity and spin after bouncing off a surface. Works on many balls at once.
+
+    Friction acts on the point that touches: it either slides, or grips and
+    makes the hollow ball roll, which takes 0.4 of the sliding speed.
+    """
+    into = (v @ normal)[..., None]                  # negative: towards the surface
+    arm = -D.BALL_R * normal
+    slide = v - into * normal + np.cross(spin, arm)
+    speed = np.sqrt((slide * slide).sum(-1, keepdims=True)) + 1e-12
+    kick = -slide / speed * np.minimum(0.4 * speed, grip * (1 + e) * -into)
+    return v - (1 + e) * into * normal + kick, spin + 1.5 / D.BALL_R ** 2 * np.cross(arm, kick)
+
+
 def fly(pos, vel, t, h=0.01):
     """State after t seconds."""
     s = (*map(float, pos), *map(float, vel))

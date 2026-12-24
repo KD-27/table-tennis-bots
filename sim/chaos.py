@@ -20,7 +20,6 @@ import rally
 import robots as R
 import ball as flight
 import build_scene
-import design as D
 from rally import DT, REACH, Tracker, Volley
 from swap import Swapper
 
@@ -38,6 +37,7 @@ WIND, SHOVE, SMACK = 3.0, 450.0, 2.2    # m/s, N for 0.2 s, m/s
 
 class ChaosPlayer(Swapper):
     WIND_UP = 0.45
+    space = CLOSE           # m, how near another base may come before this one moves away
     CATCH = 4.0             # m/s per unit of lean: how hard to drive under a lean
 
     def __init__(self, robot, k):
@@ -80,7 +80,7 @@ class ChaosPlayer(Swapper):
         for o in self.others:
             gap = me - o.r.pose[:2]
             d = float(np.hypot(*gap))
-            limit = 0.72 if self.move or o.move else CLOSE
+            limit = 0.72 if self.move or o.move else self.space
             if d < limit:
                 self.r.order_v[:2] += gap / d * 4 * (limit - d)
         # about to tip over: drive the way it leans, to get the wheels back underneath
@@ -382,11 +382,7 @@ class Chaos:
             elif i in self.fallen and self.t > self.fallen[i]:
                 place = next(k for k, p in enumerate(self.players) if p.r is r)
                 x, y, a = build_scene.ring(place)
-                a, d = math.radians(a), self.w.d
-                d.qpos[r.free_q:r.free_q + 7] = [x, y, D.CHASSIS_Z, math.cos(a / 2), 0, 0, math.sin(a / 2)]
-                d.qvel[r.free_v:r.free_v + 20] = 0      # base, wheels and arm
-                d.qpos[r.aq] = R.Q_READY
-                self.w.refresh()
+                r.stand_up(x, y, math.radians(a))
                 old = self.players[place]
                 new = ChaosPlayer(r, place)
                 new.others = old.others

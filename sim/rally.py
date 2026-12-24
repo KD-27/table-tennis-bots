@@ -83,6 +83,7 @@ class Player:
     HEIGHT = HIT_HEIGHT     # m, where this player meets the ball
     WIND_UP = 9.0           # s before a hit when the arm may start its swing (9: at once)
 
+    TOP, PUSH = 2.0, 5.0    # m/s and m/s2, how fast its base drives
     dt = DT                 # s between two calls of act()
 
     def __init__(self, robot, home_x, home_y=0.0):
@@ -111,17 +112,22 @@ class Player:
             return
         t, p, v_in = m
         v_out = flight.aim(p, target, flight_time(now + t))
+        self.strike(now + t, p, v_in, v_out)
+        self.plan["target"] = target
+        to = target[:2] - p[:2]
+        yaw = math.atan2(to[1], to[0])
+        self.goal = np.array([*(p[:2] - REACH * np.array([math.cos(yaw), math.sin(yaw)])), yaw])
+
+    def strike(self, at, p, v_in, v_out):
+        """Plan the bat's place, speed and angle that turn v_in into v_out at p."""
         cmd = v_out - self.bias
         n = cmd - v_in
         n /= np.linalg.norm(n)
         along = (cmd @ n + self.e * (v_in @ n)) / (1 + self.e)
         slide = v_in - (v_in @ n) * n               # moving with the ball avoids spin
         slide *= min(1, 0.6 / (np.linalg.norm(slide) + 1e-9))
-        self.plan = dict(at=now + t, ball=p, bat=p - n * (D.BALL_R + D.BLADE_T / 2),
-                         vel=along * n + slide, face=n, out=v_out, target=target)
-        to = target[:2] - p[:2]
-        yaw = math.atan2(to[1], to[0])
-        self.goal = np.array([*(p[:2] - REACH * np.array([math.cos(yaw), math.sin(yaw)])), yaw])
+        self.plan = dict(at=at, ball=p, bat=p - n * (D.BALL_R + D.BLADE_T / 2),
+                         vel=along * n + slide, face=n, out=v_out)
 
     def rest(self):
         self.plan = None
@@ -138,11 +144,11 @@ class Player:
         d = np.linalg.norm(e[:2])
         want = np.zeros(3)
         if d > 1e-6:
-            want[:2] = e[:2] / d * min(2.0, 7 * d, math.sqrt(2 * 3.5 * d))
+            want[:2] = e[:2] / d * min(self.TOP, 7 * d, math.sqrt(2 * 0.7 * self.PUSH * d))
         want[2] = np.clip(6 * e[2], -2.5, 2.5)
         dv = want - self.v_cmd
         step = np.linalg.norm(dv[:2])
-        dv[:2] *= min(1, 5.0 * self.dt / (step + 1e-12))
+        dv[:2] *= min(1, self.PUSH * self.dt / (step + 1e-12))
         dv[2] = np.clip(dv[2], -12 * self.dt, 12 * self.dt)
         self.v_cmd = self.v_cmd + dv
         self.r.drive(*(self.v_cmd if d > 0.004 or np.abs(self.v_cmd).max() > 0.02 or abs(e[2]) > .02 else np.zeros(3)))

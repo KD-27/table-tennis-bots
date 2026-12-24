@@ -20,6 +20,11 @@ Robots that pass table tennis balls to each other through the air, and swap plac
 - [Specification](SPEC.md)
 - [Roadmap and progress](ROADMAP.md)
 
+| Version | What it does | Video |
+|---|---|---|
+| [v2.0](https://github.com/KD-27/table-tennis-bots/releases/tag/v2.0) | Four robots, two balls, and the left robots swap places in mid-rally | 27 seconds, on the release page |
+| [v1.0](https://github.com/KD-27/table-tennis-bots/releases/tag/v1.0) | Two robots passing one ball | 26 seconds, on the release page |
+
 | Folder | Contents |
 |---|---|
 | `cad/` | FreeCAD robot design |

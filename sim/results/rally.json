@@ -1,0 +1,102 @@
+[
+  {
+    "seed": 0,
+    "passes": 22,
+    "seconds": 22.0,
+    "ended": "still going",
+    "aim_error_mm": 37.7,
+    "worst_off_centre_mm": 1.9,
+    "top_base_speed": 1.22,
+    "torque_limited_ms": 0
+  },
+  {
+    "seed": 1,
+    "passes": 22,
+    "seconds": 22.0,
+    "ended": "still going",
+    "aim_error_mm": 41.4,
+    "worst_off_centre_mm": 1.9,
+    "top_base_speed": 1.29,
+    "torque_limited_ms": 0
+  },
+  {
+    "seed": 2,
+    "passes": 22,
+    "seconds": 22.0,
+    "ended": "still going",
+    "aim_error_mm": 41.6,
+    "worst_off_centre_mm": 2.1,
+    "top_base_speed": 1.11,
+    "torque_limited_ms": 0
+  },
+  {
+    "seed": 3,
+    "passes": 22,
+    "seconds": 22.0,
+    "ended": "still going",
+    "aim_error_mm": 43.6,
+    "worst_off_centre_mm": 1.9,
+    "top_base_speed": 1.25,
+    "torque_limited_ms": 0
+  },
+  {
+    "seed": 4,
+    "passes": 22,
+    "seconds": 22.0,
+    "ended": "still going",
+    "aim_error_mm": 45.1,
+    "worst_off_centre_mm": 2.1,
+    "top_base_speed": 1.29,
+    "torque_limited_ms": 0
+  },
+  {
+    "seed": 5,
+    "passes": 22,
+    "seconds": 22.0,
+    "ended": "still going",
+    "aim_error_mm": 39.7,
+    "worst_off_centre_mm": 1.7,
+    "top_base_speed": 1.11,
+    "torque_limited_ms": 0
+  },
+  {
+    "seed": 6,
+    "passes": 22,
+    "seconds": 22.0,
+    "ended": "still going",
+    "aim_error_mm": 60.6,
+    "worst_off_centre_mm": 1.9,
+    "top_base_speed": 1.23,
+    "torque_limited_ms": 0
+  },
+  {
+    "seed": 7,
+    "passes": 22,
+    "seconds": 22.0,
+    "ended": "still going",
+    "aim_error_mm": 50.0,
+    "worst_off_centre_mm": 2.4,
+    "top_base_speed": 1.31,
+    "torque_limited_ms": 0
+  },
+  {
+    "seed": 8,
+    "passes": 22,
+    "seconds": 22.0,
+    "ended": "still going",
+    "aim_error_mm": 34.3,
+    "worst_off_centre_mm": 2.7,
+    "top_base_speed": 1.17,
+    "torque_limited_ms": 0
+  },
+  {
+    "seed": 9,
+    "passes": 22,
+    "seconds": 22.0,
+    "ended": "still going",
+    "aim_error_mm": 55.3,
+    "worst_off_centre_mm": 2.1,
+    "top_base_speed": 1.21,
+    "torque_limited_ms": 0
+  }
+]

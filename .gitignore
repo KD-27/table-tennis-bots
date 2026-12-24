@@ -17,3 +17,6 @@ Thumbs.db
 # Generated files
 sim/out/
 MUJOCO_LOG.TXT
+
+# Video (kept on this computer; media/film.py remakes it)
+media/*.mp4

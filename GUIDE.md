@@ -1,0 +1,45 @@
+# Guide
+
+How to run the robots on your own computer. Tested on Windows 11 with Python 3.14.
+
+## 1. Get ready
+
+You need [Python](https://www.python.org/downloads/). In PowerShell, inside this folder:
+
+```powershell
+python -m venv .venv
+.venv\Scripts\pip install -r requirements.txt
+```
+
+## 2. Watch the robots play
+
+```powershell
+.venv\Scripts\python sim\rally.py
+```
+
+A window opens and the robots start passing. Drag with the mouse to look around. Add `--seed 5` for a different start.
+
+## 3. Measure how well they play
+
+```powershell
+.venv\Scripts\python sim\rally.py --test
+```
+
+Ten random starts, about a minute. The [simulation page](sim/README.md) explains the numbers.
+
+## 4. Check the physics
+
+```powershell
+.venv\Scripts\python sim\checks.py
+```
+
+## 5. Change something
+
+| To change | Edit | Then run |
+|---|---|---|
+| Arm lengths, wheel size, weights, motor strength | `design.py` | `cad\build_cad.py` in FreeCAD ([how](cad/README.md)), then `sim\checks.py` |
+| How high or how fast they pass | `HIT_HEIGHT` and `FLIGHT` in `sim\rally.py` | `sim\rally.py --test` |
+| How far passes wander | `ROAM` in `sim\rally.py` | `sim\rally.py --test` |
+| How bouncy the bat is | `BOUNCE_BAT` in `sim\build_scene.py` | `sim\checks.py` |
+
+To remake the video, run `media\film.py`.

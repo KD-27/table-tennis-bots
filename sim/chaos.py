@@ -309,9 +309,10 @@ class Chaos:
 
     def extra_ball(self):
         idle = [b for b in self.balls if not b.live and b.back_at == math.inf]
-        if idle:
+        if self.wanted < len(self.balls):
             self.wanted += 1
-            idle[0].back_at = self.t
+            if idle and len(self.balls) - len(idle) < self.wanted:
+                idle[0].back_at = self.t
             self.say(f"{self.wanted} balls!")
 
     def fewer_balls(self):
@@ -471,7 +472,8 @@ def play(job):
         g.step()
     off = [h["off_centre"] for b in g.balls for h in b.log]
     return dict(seed=seed, balls=balls, attack=attack, **g.score,
-                drops_after_attacks=None if before is None else g.score["drops"] - before, parts_that_collided=sorted(g.crashes), most_tilt_deg=round(g.tilt, 1),
+                drops_after_attacks=None if before is None else g.score["drops"] - before,
+                parts_that_collided=sorted(g.crashes), most_tilt_deg=round(g.tilt, 1),
                 worst_off_centre_mm=round(1000 * max(off, default=0), 1),
                 torque_limited_ms=round(1000 * DT * sum(r.saturated for r in g.w.robots)))
 

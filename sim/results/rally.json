@@ -7,6 +7,7 @@
     "aim_error_mm": 37.7,
     "worst_off_centre_mm": 1.9,
     "top_base_speed": 1.22,
+    "parts_that_collided": [],
     "torque_limited_ms": 0
   },
   {
@@ -17,6 +18,7 @@
     "aim_error_mm": 41.4,
     "worst_off_centre_mm": 1.9,
     "top_base_speed": 1.29,
+    "parts_that_collided": [],
     "torque_limited_ms": 0
   },
   {
@@ -27,6 +29,7 @@
     "aim_error_mm": 41.6,
     "worst_off_centre_mm": 2.1,
     "top_base_speed": 1.11,
+    "parts_that_collided": [],
     "torque_limited_ms": 0
   },
   {
@@ -37,6 +40,7 @@
     "aim_error_mm": 43.6,
     "worst_off_centre_mm": 1.9,
     "top_base_speed": 1.25,
+    "parts_that_collided": [],
     "torque_limited_ms": 0
   },
   {
@@ -47,6 +51,7 @@
     "aim_error_mm": 45.1,
     "worst_off_centre_mm": 2.1,
     "top_base_speed": 1.29,
+    "parts_that_collided": [],
     "torque_limited_ms": 0
   },
   {
@@ -57,6 +62,7 @@
     "aim_error_mm": 39.7,
     "worst_off_centre_mm": 1.7,
     "top_base_speed": 1.11,
+    "parts_that_collided": [],
     "torque_limited_ms": 0
   },
   {
@@ -67,6 +73,7 @@
     "aim_error_mm": 60.6,
     "worst_off_centre_mm": 1.9,
     "top_base_speed": 1.23,
+    "parts_that_collided": [],
     "torque_limited_ms": 0
   },
   {
@@ -77,6 +84,7 @@
     "aim_error_mm": 50.0,
     "worst_off_centre_mm": 2.4,
     "top_base_speed": 1.31,
+    "parts_that_collided": [],
     "torque_limited_ms": 0
   },
   {
@@ -87,6 +95,7 @@
     "aim_error_mm": 34.3,
     "worst_off_centre_mm": 2.7,
     "top_base_speed": 1.17,
+    "parts_that_collided": [],
     "torque_limited_ms": 0
   },
   {
@@ -97,6 +106,7 @@
     "aim_error_mm": 55.3,
     "worst_off_centre_mm": 2.1,
     "top_base_speed": 1.21,
+    "parts_that_collided": [],
     "torque_limited_ms": 0
   }
 ]

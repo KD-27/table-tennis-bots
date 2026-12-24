@@ -150,9 +150,10 @@ class Player:
 
 
 class Rally:
-    def __init__(self, seed=0, roam=ROAM):
+    def __init__(self, seed=0, roam=ROAM, world=None):
         self.rng = np.random.default_rng(seed)
-        self.w = R.World()
+        self.w = world or R.World()
+        self.w.reset()
         self.roam = np.asarray(roam)
         self.players = [Player(r, x) for r, x in zip(self.w.robots, (-build_scene.HOME_X, build_scene.HOME_X))]
         start = self.players[0].spot() + [*self.rng.uniform(-0.12, 0.12, 2), 1.1]
@@ -225,15 +226,17 @@ class Rally:
 def play(args):
     seed, seconds = args
     g = Rally(seed)
-    speed = 0.0
+    speed, crashes = 0.0, set()
     while g.t < seconds and not g.over:
         g.step()
+        crashes |= g.w.crashes()
         speed = max(speed, *(np.linalg.norm(r.velocity[:2]) for r in g.w.robots))
     miss = [h["miss"] for h in g.log if "miss" in h]
     return dict(seed=seed, passes=g.passes, seconds=round(g.t, 1), ended=g.over or "still going",
                 aim_error_mm=round(1000 * float(np.mean(miss)), 1) if miss else None,
                 worst_off_centre_mm=round(1000 * max((h["off_centre"] for h in g.log), default=0), 1),
                 top_base_speed=round(float(speed), 2),
+                parts_that_collided=sorted(crashes),
                 torque_limited_ms=round(1000 * DT * sum(r.saturated for r in g.w.robots)))
 
 
@@ -268,13 +271,8 @@ def watch(seed):
             if g.over:
                 print(f"\n{g.over} after {g.passes} passes; starting again")
                 time.sleep(1)
-                g2 = Rally(int(time.time()))
-                g.w.d.qpos[:], g.w.d.qvel[:] = g2.w.d.qpos, g2.w.d.qvel
-                g2.w = g.w
-                for p, r in zip(g2.players, g.w.robots):
-                    p.r = r
-                g.w.refresh()
-                g, begin, shown = g2, time.time(), 0
+                g = Rally(int(time.time()), world=g.w)
+                begin, shown = time.time(), 0
 
 
 if __name__ == "__main__":

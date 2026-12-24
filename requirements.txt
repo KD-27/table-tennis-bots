@@ -1,0 +1,9 @@
+# For the simulation
+numpy
+mujoco>=4.2
+
+# For the pictures and video in media/
+opencv-python
+imageio
+imageio-ffmpeg
+pillow

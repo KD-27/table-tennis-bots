@@ -14,6 +14,7 @@ import numpy as np
 import robots as R
 import ball as flight
 import build_scene
+import court
 import design as D
 
 
@@ -109,6 +110,27 @@ def check_bat_bounce():
     return {"bat_bounce": round(e, 3), "bat_bounce_set": build_scene.BOUNCE_BAT, "ok": abs(e - build_scene.BOUNCE_BAT) < 0.05}
 
 
+def check_wall_bounce():
+    """Throw balls at the squash wall: do they land where the calculation says?"""
+    w = R.World("squash")
+    off = []
+    for side, up, speed in ((0, 3.0, 5.0), (1.5, 3.5, 4.5), (-2.0, 2.5, 6.0), (1.0, 4.5, 5.0)):
+        w.reset()
+        p, v = np.array([0.3, 0, 0.5]), np.array([speed, side, up])
+        w.put_ball(p, v)
+        _, P, _, _, W, F = court.predict(p, v, np.zeros(3))
+        first = int(np.argmax(F[:, 0] >= 1))
+        wall = False
+        for _ in steps(2.5):
+            w.step()
+            touched = w.ball_touches()
+            wall = wall or "wall" in touched
+            if "floor" in touched:
+                break
+        off.append(float(np.linalg.norm(w.ball_state(0)[0][:2] - P[first, 0, :2])) if wall and W[first, 0] == 1 else 9.0)
+    return {"landing_error_worst_mm": round(1000 * max(off), 1), "ok": max(off) < 0.06}
+
+
 def check_swerve():
     """Drive a circle at 0.8 m/s while turning on the spot at 90 degrees a second."""
     w = R.World()
@@ -169,7 +191,7 @@ def check_arm():
             "ok": max(errs) < 0.015 and max(ang) < 3}
 
 
-CHECKS = [check_model, check_flight, check_bat_bounce, check_swerve, check_arm]
+CHECKS = [check_model, check_flight, check_bat_bounce, check_wall_bounce, check_swerve, check_arm]
 
 
 def run(i):

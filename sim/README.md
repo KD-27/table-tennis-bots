@@ -129,7 +129,14 @@ Two robots, one wall, first to 5 points. They take turns, and each tries to make
 
 **How a robot picks a shot:** it imagines 315 shots from where it will meet the ball. For each it works out the bounces off the wall and floor, drops the ones that are not safe or that its arm cannot play, and works out how much time the other robot would have to get there. It plays the shot that leaves the least time. A serve has to be easy to return.
 
-SQUASH_RESULTS
+| 10 matches, random starts | Result |
+|---|---|
+| Matches with a winner on 5 points | 10 of 10, in 47 to 94 seconds |
+| Hits per rally | 4.8 on average, 16 at most |
+| Rallies won because the other robot could not reach the ball, or the ball hit it | 58 of 82 |
+| Rallies lost by a bad shot | 16 of 82 |
+| Rallies played again | 8 of 82, 7 of them because the robots bumped into each other |
+| Falls | 2 |
 
 - The short line is there because a soft shot that drops right at the wall could not be returned.
 - There is one wall only. A real court has four.
@@ -142,6 +149,7 @@ SQUASH_RESULTS
 | Ball flight against the prediction, after 0.9 s | 2.8 mm apart |
 | Bounce off the floor | 0.87, set to 0.88 |
 | Bounce off the bat held by the arm | 0.79, set to 0.80 |
+| Ball off the squash wall, where it lands | 33 mm from the prediction at worst |
 | Base driving a circle at 0.8 m/s while turning | 43 mm/s average error |
 | Bat following a figure of eight while the base drives | 1.5 mm and 1.7° at worst |
 | Robot standing still | Base moves 0.02 mm |

@@ -1,6 +1,6 @@
-# Table Tennis Bots: Specification v0.1
+# Table Tennis Bots: Specification v1.0
 
-**Status:** draft of 24 December 2026, waiting for approval. Simulation project: nothing will be built.
+**Status:** approved 24 December 2026. Simulation project: nothing will be built.
 
 ## Goal
 
@@ -24,7 +24,7 @@ Regulation size and weight: 40 mm, 2.7 g, with air drag.
 
 | # | Milestone | Done when |
 |---|---|---|
-| 0 | Specs agreed | SPEC.md approved |
+| 0 | Specs agreed | Done |
 | 1 | Robot in FreeCAD | All parts modelled, watertight and not cutting into each other |
 | 2 | Robots in MuJoCo | The base drives in any direction while turning, the arm follows a path, and the ball bounces and falls as calculated |
 | 3 | Passing the ball | At least 20 passes in a row from each of 10 random starts, without the ball touching the floor |

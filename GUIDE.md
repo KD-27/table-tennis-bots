@@ -47,21 +47,29 @@ Four robots pass at random and do tricks. You try to stop them:
 
 Drag to look around and scroll to zoom. On a slow computer the game runs slower, but it does not skip.
 
-## 4. Measure how well they play
+## 4. Watch a squash match
+
+```powershell
+.venv\Scripts\python sim\squash.py
+```
+
+Two robots take turns hitting the ball against a wall, first to 5 points. The dot next to a name shows who serves. Press R for a new match and Q to quit.
+
+## 5. Measure how well they play
 
 ```powershell
 .venv\Scripts\python sim\rally.py --test
 ```
 
-Ten random starts, about a minute. `sim\swap.py --test` does the same for four robots and takes about two minutes. `sim\chaos.py --test` tests chaos mode without a villain, and `sim\chaos.py --villain` measures each attack. The [simulation page](sim/README.md) explains the numbers.
+Ten random starts, about a minute. `sim\swap.py --test` does the same for four robots and takes about two minutes. `sim\chaos.py --test` tests chaos mode without a villain, and `sim\chaos.py --villain` measures each attack. `sim\squash.py --test` plays 10 full matches, and `sim\squash.py --strategy` checks that choosing shots beats hitting at random; each takes a few minutes. The [simulation page](sim/README.md) explains the numbers.
 
-## 5. Check the physics
+## 6. Check the physics
 
 ```powershell
 .venv\Scripts\python sim\checks.py
 ```
 
-## 6. Change something
+## 7. Change something
 
 | To change | Edit | Then run |
 |---|---|---|
@@ -71,6 +79,8 @@ Ten random starts, about a minute. `sim\swap.py --test` does the same for four r
 | How fast the robots swap | `SWAP_TIME` in `sim\swap.py` | `sim\swap.py --test` |
 | How strong the villain is | `WIND`, `SHOVE` and `SMACK` in `sim\chaos.py` | `sim\chaos.py --villain` |
 | How often they do tricks | `P_LOB` and `P_SELF` in `sim\chaos.py` | `sim\chaos.py --test` |
+| How long a squash match is | `POINTS` in `sim\squash.py` | `sim\squash.py --test` |
+| The squash court | `WALL_X`, `SIDE_Y`, `SHORT_X`, `TIN` and `TOP` in `sim\build_scene.py` | `sim\squash.py --test` |
 | How bouncy the bat is | `BOUNCE_BAT` in `sim\build_scene.py` | `sim\checks.py` |
 
-To remake the videos, run `media\film.py`, `media\film.py swap` and `media\film.py chaos`.
+To remake the videos, run `media\film.py`, `media\film.py swap`, `media\film.py chaos` and `media\film.py squash`.

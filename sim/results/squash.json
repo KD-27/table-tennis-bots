@@ -1,0 +1,642 @@
+[
+  {
+    "seed": 0,
+    "brains": [
+      "smart",
+      "smart"
+    ],
+    "points": [
+      5,
+      0
+    ],
+    "winner": "A",
+    "seconds": 47.0,
+    "rallies": [
+      {
+        "winner": null,
+        "hits": 7,
+        "why": "It hit the opponent."
+      },
+      {
+        "winner": "A",
+        "hits": 2,
+        "why": "It hit Blue!"
+      },
+      {
+        "winner": "A",
+        "hits": 7,
+        "why": "Blue can't reach it!"
+      },
+      {
+        "winner": "A",
+        "hits": 1,
+        "why": "Blue can't reach it!"
+      },
+      {
+        "winner": "A",
+        "hits": 3,
+        "why": "Blue can't reach it!"
+      },
+      {
+        "winner": "A",
+        "hits": 5,
+        "why": "It hit Blue!"
+      }
+    ],
+    "hits": 25,
+    "falls": 0,
+    "parts_that_collided": [],
+    "most_tilt_deg": 26.7,
+    "aim_error": 0.21
+  },
+  {
+    "seed": 1,
+    "brains": [
+      "smart",
+      "smart"
+    ],
+    "points": [
+      5,
+      1
+    ],
+    "winner": "A",
+    "seconds": 89.0,
+    "rallies": [
+      {
+        "winner": "A",
+        "hits": 7,
+        "why": "It hit Blue!"
+      },
+      {
+        "winner": "B",
+        "hits": 8,
+        "why": "Orange can't reach it!"
+      },
+      {
+        "winner": null,
+        "hits": 5,
+        "why": "They bumped into each other."
+      },
+      {
+        "winner": "A",
+        "hits": 4,
+        "why": "It hit Blue!"
+      },
+      {
+        "winner": "A",
+        "hits": 3,
+        "why": "It hit Blue!"
+      },
+      {
+        "winner": "A",
+        "hits": 3,
+        "why": "Blue can't reach it!"
+      },
+      {
+        "winner": null,
+        "hits": 7,
+        "why": "They bumped into each other."
+      },
+      {
+        "winner": "A",
+        "hits": 15,
+        "why": "It hit Blue!"
+      }
+    ],
+    "hits": 52,
+    "falls": 0,
+    "parts_that_collided": [
+      [
+        "A_base",
+        "B_base"
+      ]
+    ],
+    "most_tilt_deg": 26.3,
+    "aim_error": 0.16
+  },
+  {
+    "seed": 2,
+    "brains": [
+      "smart",
+      "smart"
+    ],
+    "points": [
+      4,
+      5
+    ],
+    "winner": "B",
+    "seconds": 94.2,
+    "rallies": [
+      {
+        "winner": "A",
+        "hits": 14,
+        "why": "It hit Blue!"
+      },
+      {
+        "winner": "B",
+        "hits": 6,
+        "why": "It hit Orange!"
+      },
+      {
+        "winner": "A",
+        "hits": 2,
+        "why": "It hit Blue!"
+      },
+      {
+        "winner": "B",
+        "hits": 1,
+        "why": "Too short!"
+      },
+      {
+        "winner": "B",
+        "hits": 3,
+        "why": "It hit Orange!"
+      },
+      {
+        "winner": null,
+        "hits": 16,
+        "why": "They bumped into each other."
+      },
+      {
+        "winner": "A",
+        "hits": 2,
+        "why": "Blue can't reach it!"
+      },
+      {
+        "winner": "B",
+        "hits": 1,
+        "why": "Too short!"
+      },
+      {
+        "winner": "A",
+        "hits": 4,
+        "why": "Blue can't reach it!"
+      },
+      {
+        "winner": "B",
+        "hits": 4,
+        "why": "It hit Orange!"
+      }
+    ],
+    "hits": 53,
+    "falls": 0,
+    "parts_that_collided": [
+      [
+        "A_base",
+        "B_base"
+      ]
+    ],
+    "most_tilt_deg": 38.9,
+    "aim_error": 0.16
+  },
+  {
+    "seed": 3,
+    "brains": [
+      "smart",
+      "smart"
+    ],
+    "points": [
+      3,
+      5
+    ],
+    "winner": "B",
+    "seconds": 75.1,
+    "rallies": [
+      {
+        "winner": "B",
+        "hits": 4,
+        "why": "It never reached the wall!"
+      },
+      {
+        "winner": "A",
+        "hits": 2,
+        "why": "Blue can't reach it!"
+      },
+      {
+        "winner": null,
+        "hits": 2,
+        "why": "They bumped into each other."
+      },
+      {
+        "winner": "A",
+        "hits": 7,
+        "why": "Blue can't reach it!"
+      },
+      {
+        "winner": "B",
+        "hits": 6,
+        "why": "It hit Orange!"
+      },
+      {
+        "winner": "B",
+        "hits": 3,
+        "why": "It hit Orange!"
+      },
+      {
+        "winner": "A",
+        "hits": 2,
+        "why": "It hit Blue!"
+      },
+      {
+        "winner": "B",
+        "hits": 7,
+        "why": "Too short!"
+      },
+      {
+        "winner": "B",
+        "hits": 6,
+        "why": "Too short!"
+      }
+    ],
+    "hits": 39,
+    "falls": 0,
+    "parts_that_collided": [
+      [
+        "A_base",
+        "B_base"
+      ]
+    ],
+    "most_tilt_deg": 28.2,
+    "aim_error": 0.21
+  },
+  {
+    "seed": 4,
+    "brains": [
+      "smart",
+      "smart"
+    ],
+    "points": [
+      5,
+      2
+    ],
+    "winner": "A",
+    "seconds": 73.0,
+    "rallies": [
+      {
+        "winner": "A",
+        "hits": 7,
+        "why": "It never reached the wall!"
+      },
+      {
+        "winner": "B",
+        "hits": 2,
+        "why": "It hit Orange!"
+      },
+      {
+        "winner": "B",
+        "hits": 1,
+        "why": "It hit Orange!"
+      },
+      {
+        "winner": "A",
+        "hits": 8,
+        "why": "It hit Blue!"
+      },
+      {
+        "winner": "A",
+        "hits": 10,
+        "why": "It never reached the wall!"
+      },
+      {
+        "winner": null,
+        "hits": 2,
+        "why": "They bumped into each other."
+      },
+      {
+        "winner": "A",
+        "hits": 6,
+        "why": "It never reached the wall!"
+      },
+      {
+        "winner": "A",
+        "hits": 5,
+        "why": "Blue can't reach it!"
+      }
+    ],
+    "hits": 41,
+    "falls": 0,
+    "parts_that_collided": [
+      [
+        "A_base",
+        "B_base"
+      ]
+    ],
+    "most_tilt_deg": 32.0,
+    "aim_error": 0.24
+  },
+  {
+    "seed": 5,
+    "brains": [
+      "smart",
+      "smart"
+    ],
+    "points": [
+      5,
+      4
+    ],
+    "winner": "A",
+    "seconds": 67.8,
+    "rallies": [
+      {
+        "winner": "B",
+        "hits": 1,
+        "why": "Orange can't reach it!"
+      },
+      {
+        "winner": "A",
+        "hits": 4,
+        "why": "Blue can't reach it!"
+      },
+      {
+        "winner": "B",
+        "hits": 4,
+        "why": "It hit Orange!"
+      },
+      {
+        "winner": "B",
+        "hits": 4,
+        "why": "It never reached the wall!"
+      },
+      {
+        "winner": "A",
+        "hits": 6,
+        "why": "Blue can't reach it!"
+      },
+      {
+        "winner": "A",
+        "hits": 4,
+        "why": "It never reached the wall!"
+      },
+      {
+        "winner": "B",
+        "hits": 6,
+        "why": "It hit Orange!"
+      },
+      {
+        "winner": "A",
+        "hits": 2,
+        "why": "It hit Blue!"
+      },
+      {
+        "winner": "A",
+        "hits": 3,
+        "why": "It hit Blue!"
+      }
+    ],
+    "hits": 34,
+    "falls": 2,
+    "parts_that_collided": [],
+    "most_tilt_deg": 107.3,
+    "aim_error": 0.24
+  },
+  {
+    "seed": 6,
+    "brains": [
+      "smart",
+      "smart"
+    ],
+    "points": [
+      5,
+      2
+    ],
+    "winner": "A",
+    "seconds": 65.5,
+    "rallies": [
+      {
+        "winner": "A",
+        "hits": 7,
+        "why": "Blue can't reach it!"
+      },
+      {
+        "winner": "A",
+        "hits": 5,
+        "why": "It hit Blue!"
+      },
+      {
+        "winner": "B",
+        "hits": 4,
+        "why": "It hit Orange!"
+      },
+      {
+        "winner": "A",
+        "hits": 4,
+        "why": "Blue can't reach it!"
+      },
+      {
+        "winner": "A",
+        "hits": 5,
+        "why": "It hit Blue!"
+      },
+      {
+        "winner": null,
+        "hits": 2,
+        "why": "They bumped into each other."
+      },
+      {
+        "winner": "B",
+        "hits": 4,
+        "why": "Orange can't reach it!"
+      },
+      {
+        "winner": "A",
+        "hits": 4,
+        "why": "It hit Blue!"
+      }
+    ],
+    "hits": 35,
+    "falls": 0,
+    "parts_that_collided": [
+      [
+        "A_base",
+        "B_base"
+      ]
+    ],
+    "most_tilt_deg": 36.6,
+    "aim_error": 0.18
+  },
+  {
+    "seed": 7,
+    "brains": [
+      "smart",
+      "smart"
+    ],
+    "points": [
+      3,
+      5
+    ],
+    "winner": "B",
+    "seconds": 61.9,
+    "rallies": [
+      {
+        "winner": null,
+        "hits": 5,
+        "why": "They bumped into each other."
+      },
+      {
+        "winner": "A",
+        "hits": 2,
+        "why": "It hit Blue!"
+      },
+      {
+        "winner": "A",
+        "hits": 5,
+        "why": "Blue can't reach it!"
+      },
+      {
+        "winner": "B",
+        "hits": 3,
+        "why": "It hit Orange!"
+      },
+      {
+        "winner": "A",
+        "hits": 1,
+        "why": "Too short!"
+      },
+      {
+        "winner": "B",
+        "hits": 3,
+        "why": "It never reached the wall!"
+      },
+      {
+        "winner": "B",
+        "hits": 1,
+        "why": "Orange can't reach it!"
+      },
+      {
+        "winner": "B",
+        "hits": 3,
+        "why": "Orange can't reach it!"
+      },
+      {
+        "winner": "B",
+        "hits": 9,
+        "why": "It hit Orange!"
+      }
+    ],
+    "hits": 32,
+    "falls": 0,
+    "parts_that_collided": [
+      [
+        "A_base",
+        "B_base"
+      ]
+    ],
+    "most_tilt_deg": 28.6,
+    "aim_error": 0.21
+  },
+  {
+    "seed": 8,
+    "brains": [
+      "smart",
+      "smart"
+    ],
+    "points": [
+      5,
+      2
+    ],
+    "winner": "A",
+    "seconds": 65.9,
+    "rallies": [
+      {
+        "winner": "B",
+        "hits": 1,
+        "why": "It hit Orange!"
+      },
+      {
+        "winner": "A",
+        "hits": 3,
+        "why": "Too short!"
+      },
+      {
+        "winner": "B",
+        "hits": 14,
+        "why": "Orange can't reach it!"
+      },
+      {
+        "winner": "A",
+        "hits": 6,
+        "why": "Blue can't reach it!"
+      },
+      {
+        "winner": "A",
+        "hits": 2,
+        "why": "Too short!"
+      },
+      {
+        "winner": "A",
+        "hits": 3,
+        "why": "Blue can't reach it!"
+      },
+      {
+        "winner": "A",
+        "hits": 8,
+        "why": "Too short!"
+      }
+    ],
+    "hits": 37,
+    "falls": 0,
+    "parts_that_collided": [],
+    "most_tilt_deg": 32.5,
+    "aim_error": 0.21
+  },
+  {
+    "seed": 9,
+    "brains": [
+      "smart",
+      "smart"
+    ],
+    "points": [
+      5,
+      3
+    ],
+    "winner": "A",
+    "seconds": 83.0,
+    "rallies": [
+      {
+        "winner": "B",
+        "hits": 10,
+        "why": "It hit Orange!"
+      },
+      {
+        "winner": "A",
+        "hits": 6,
+        "why": "It hit Blue!"
+      },
+      {
+        "winner": "A",
+        "hits": 3,
+        "why": "It hit Blue!"
+      },
+      {
+        "winner": "A",
+        "hits": 3,
+        "why": "It hit Blue!"
+      },
+      {
+        "winner": "A",
+        "hits": 4,
+        "why": "Too short!"
+      },
+      {
+        "winner": "B",
+        "hits": 10,
+        "why": "Orange can't reach it!"
+      },
+      {
+        "winner": "B",
+        "hits": 3,
+        "why": "It hit Orange!"
+      },
+      {
+        "winner": "A",
+        "hits": 10,
+        "why": "It hit Blue!"
+      }
+    ],
+    "hits": 49,
+    "falls": 0,
+    "parts_that_collided": [],
+    "most_tilt_deg": 28.6,
+    "aim_error": 0.23
+  }
+]

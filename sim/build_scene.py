@@ -3,6 +3,7 @@
 scene.xml: two swerve robots facing each other, and a ball.
 swap.xml:  four robots in two lanes, and a ball for each lane.
 chaos.xml: four robots in a circle, and up to four balls.
+squash.xml: two robots and a wall.
 
 Everything about the robot's size comes from design.py, so no hand editing.
 Run:  python sim/build_scene.py
@@ -20,6 +21,11 @@ HOME_X = 1.70                       # each robot starts this far from the middle
 LANE_Y = 0.70                       # with two pairs, each lane is this far to the side
 RING = 1.75                         # with four robots in a circle, its radius
 
+# the squash court: a wall across x = WALL_X, and lines on the floor (m)
+WALL_X, BACK_X, SIDE_Y = 2.5, -2.3, 2.3
+SHORT_X = 1.7                       # the first bounce must be further from the wall than this line
+TIN, TOP = 0.35, 2.60               # the ball must hit the wall between these heights
+
 
 def ring(k):
     """Place k (0 to 3) on the circle, facing the middle: x, y, facing in degrees."""
@@ -34,6 +40,8 @@ SCENES = {
     "swap": ([("A1", -HOME_X, LANE_Y, 0, "orange"), ("A2", -HOME_X, -LANE_Y, 0, "green"),
               ("B1", HOME_X, LANE_Y, 180, "blue"), ("B2", HOME_X, -LANE_Y, 180, "blue")],
              [("ball1", LANE_Y, "1 0.62 0.05 1"), ("ball2", -LANE_Y, "1 1 1 1")]),
+    "squash": ([("A", -0.9, 1.0, 0, "orange"), ("B", -0.9, -1.0, 0, "blue")],
+               [("ball", 0, "1 0.95 0.2 1")]),
     "chaos": ([(n, *ring(k), c) for k, (n, c) in enumerate(
                   (("R1", "orange"), ("R2", "green"), ("R3", "blue"), ("R4", "purple")))],
               [("ball1", 0, "1 0.62 0.05 1"), ("ball2", 0.3, "1 1 1 1"),
@@ -48,6 +56,8 @@ TIMESTEP = 0.0005
 CONTACT_T = 0.005
 BOUNCE_BAT = 0.80
 BOUNCE_FLOOR = 0.88
+BOUNCE_WALL = 0.88
+GRIP = 0.4                          # friction between the ball and everything it touches
 
 
 def bounce(e):
@@ -144,7 +154,9 @@ def scene(which):
     assets = "\n    ".join(f'<mesh name="{m}" file="{m}.stl" scale="0.001 0.001 0.001"/>'
                            for m in meshes)
     inertia = 2 / 3 * D.BALL_M * D.BALL_R ** 2          # hollow ball
-    soft = 'solimp="1 1 0.001" condim="3" friction="0.4 0.4 0.001 0.0001 0.0001"'
+    soft = f'solimp="1 1 0.001" condim="3" friction="{GRIP} {GRIP} 0.001 0.0001 0.0001"'
+    if which == "squash":       # rallies depend on what the bounce does to spin, so the ball must really grip
+        soft += ' solreffriction="-1 -350"'
     pairs = "\n    ".join(
         [f'<pair geom1="{b[0]}" geom2="{r[0]}_blade" solref="{bounce(BOUNCE_BAT)}" {soft}/>'
          for b in balls for r in robots]
@@ -156,6 +168,22 @@ def scene(which):
         pairs += "".join(f'\n    <pair geom1="{a}" geom2="{b}" solref="{bounce(0.5)}" {soft}/>' for a, b in solid)
         marks = "".join(f'''
     <geom type="cylinder" size="0.36 0.002" pos="{ring(k)[0]:.4f} {ring(k)[1]:.4f} 0.002" contype="0" conaffinity="0" rgba="0.95 0.95 0.95 0.25"/>''' for k in range(4))
+    elif which == "squash":
+        names = [balls[0][0]]
+        pairs += f'\n    <pair geom1="ball" geom2="wall" solref="{bounce(BOUNCE_WALL)}" {soft}/>'
+        pairs += "".join(f'\n    <pair geom1="ball" geom2="{r[0]}_body{i}" solref="{bounce(0.5)}" {soft}/>'
+                         for r in robots for i in (1, 2, 3))
+        w, mid = SIDE_Y + 0.3, (WALL_X + BACK_X) / 2
+        line = 'contype="0" conaffinity="0" rgba="0.95 0.95 0.95 0.9"'
+        red = 'contype="0" conaffinity="0" rgba="0.85 0.15 0.12 1"'
+        marks = f"""
+    <geom name="wall" type="box" size="0.05 {w} 1.5" pos="{WALL_X + 0.05} 0 1.5" rgba="0.80 0.84 0.88 1" conaffinity="3"/>
+    <geom type="box" size="0.002 {w} 0.015" pos="{WALL_X} 0 {TIN}" {red}/>
+    <geom type="box" size="0.002 {w} 0.015" pos="{WALL_X} 0 {TOP}" {red}/>
+    <geom type="box" size="{(WALL_X - BACK_X) / 2} 0.02 0.0005" pos="{mid} {SIDE_Y} 0.0005" {line}/>
+    <geom type="box" size="{(WALL_X - BACK_X) / 2} 0.02 0.0005" pos="{mid} {-SIDE_Y} 0.0005" {line}/>
+    <geom type="box" size="0.02 {SIDE_Y} 0.0005" pos="{BACK_X} 0 0.0005" {line}/>
+    <geom type="box" size="0.02 {SIDE_Y} 0.0005" pos="{SHORT_X} 0 0.0005" {line}/>"""
     else:
         marks = """
     <geom name="midline" type="box" size="0.012 2 0.0005" pos="0 0 0.0005" contype="0" conaffinity="0" rgba="0.95 0.95 0.95 0.8"/>"""

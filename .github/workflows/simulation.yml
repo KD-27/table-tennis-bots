@@ -17,6 +17,7 @@ jobs:
           - {name: Two robots, run: python sim/rally.py --test}
           - {name: Four robots swapping, run: python sim/swap.py --test}
           - {name: Chaos mode, run: python sim/chaos.py --test}
+          - {name: Squash, run: python sim/squash.py --test}
     name: ${{ matrix.name }}
     steps:
       - uses: actions/checkout@v4

@@ -95,6 +95,14 @@ class Robot:
         return (d.site_xpos[self.blade].copy(), self.jp @ d.qvel,
                 -d.site_xmat[self.blade].reshape(3, 3)[:, 0])
 
+    def stand_up(self, x, y, yaw):
+        """Put a fallen robot back on its wheels. No robot could do this by itself."""
+        d = self.w.d
+        d.qpos[self.free_q:self.free_q + 7] = [x, y, D.CHASSIS_Z, math.cos(yaw / 2), 0, 0, math.sin(yaw / 2)]
+        d.qvel[self.free_v:self.free_v + 20] = 0        # base, wheels and arm
+        d.qpos[self.aq] = Q_READY
+        self.w.refresh()
+
     # --- base --------------------------------------------------------------
     def drive(self, vx, vy, turn):
         """Order a base velocity in the world frame."""

@@ -31,6 +31,7 @@ Regulation size and weight: 40 mm, 2.7 g, with air drag.
 | 4 | Version 1 release | Guide and demo video |
 | 5 | Four robots that swap | Two pairs keep two balls up while the left robots swap places every round, from each of 10 random starts, without a drop or a collision |
 | 6 | Chaos mode | Four robots pass at random and do tricks for 20 seconds from each of 10 random starts, without a drop or a collision. A person can attack them, and the effect of each attack is measured |
+| 7 | Squash | Two robots take turns hitting a ball off a wall. 10 matches with random starts each end with a winner on 5 points, and a robot that picks its shots beats one that hits at random |
 
 ## Not in version 1
 

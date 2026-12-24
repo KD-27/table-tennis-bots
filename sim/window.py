@@ -1,4 +1,4 @@
-"""Draws chaos mode: balls with trails, wind, shoves and the score."""
+"""Draws chaos mode and squash: balls with trails, wind, shoves and the score."""
 import time
 from concurrent.futures import ThreadPoolExecutor
 
@@ -7,6 +7,7 @@ import mujoco
 import numpy as np
 
 import chaos
+import squash
 
 FONT = cv2.FONT_HERSHEY_DUPLEX
 COLOURS = ((242, 128, 20), (38, 173, 82), (26, 115, 230), (148, 71, 217))      # the robots, R G B
@@ -14,6 +15,8 @@ KEYS = "1-4 shove a robot   W wind   S smack a ball   B extra ball   N fewer   R
 
 
 class Screen:
+    TRAIL, THICK = 18, 1.0      # length and thickness of the ball's trail
+
     def __init__(self, game, width=1280, height=720):
         self.w, self.h = width, height
         self.r = mujoco.Renderer(game.w.m, height, width)
@@ -49,16 +52,7 @@ class Screen:
         self.news = g.news[0] if g.news else (-9, "")
         self.r.update_scene(g.w.d, self.cam, self.opt)
         for b in g.balls:
-            t = self.trails.setdefault(b.i, [])
-            p = g.w.ball_state(b.i)[0]
-            if p[0] > 40:
-                t.clear()
-                continue
-            t.append(p)
-            del t[:-18]
-            for i, q in enumerate(t):
-                f = (i + 1) / len(t)
-                self._add(mujoco.mjtGeom.mjGEOM_SPHERE, [0.004 + 0.008 * f] * 3, q, [1, 0.8, 0.35, 0.1 + 0.5 * f])
+            self._trail(b.i, g.w.ball_state(b.i)[0])
         wind = g.w.wind
         if np.abs(wind).max() > 0:
             self.dust += wind * dt * 1.6
@@ -69,6 +63,17 @@ class Screen:
             at = np.array([*g.w.robots[i].pose[:2], 0.35])
             way = np.array([*force, 0]) / np.linalg.norm(force)
             self._add(mujoco.mjtGeom.mjGEOM_ARROW, [0.05] * 3, at, [1, 0.1, 0.1, 0.9], (at - way * 0.95, at - way * 0.3))
+
+    def _trail(self, ball, p):
+        t = self.trails.setdefault(ball, [])
+        if p[0] > 40:                           # not in play
+            t.clear()
+            return
+        t.append(p)
+        del t[:-self.TRAIL]
+        for i, q in enumerate(t):
+            f = (i + 1) / len(t)
+            self._add(mujoco.mjtGeom.mjGEOM_SPHERE, [self.THICK * (0.004 + 0.008 * f)] * 3, q, [1, 0.8, 0.35, 0.1 + 0.5 * f])
 
     def paint(self, keys=True):
         img = self.r.render().copy()
@@ -102,11 +107,44 @@ class Screen:
             self._text(img, KEYS, self.w / 2, self.h - 22, 0.62, (225, 230, 240), middle=True)
 
 
-def run(seed):
+class Court(Screen):
+    """The same picture for squash, with a scoreboard."""
+    TRAIL, THICK = 24, 2.0
+    LOOK, FAR = (0.2, 0, 0.75), 7.3         # the whole court fits in
+
+    def __init__(self, game, width=1280, height=720):
+        super().__init__(game, width, height)
+        self.view(self.LOOK, self.FAR, 32, -24)
+
+    def snapshot(self, g, dt):
+        self.points, self.now, self.hits, self.server = list(g.points), g.t, g.hits, g.server
+        self.in_play, self.over = g.state == "rally", g.winner is not None
+        self.news = g.news[0] if g.news else (-9, "")
+        self.r.update_scene(g.w.d, self.cam, self.opt)
+        self._trail(0, g.w.ball_state(0)[0])
+
+    def _words(self, img, keys):
+        mid = self.w / 2
+        for i, side in ((0, -1), (1, 1)):
+            colour = COLOURS[2 * i]
+            cv2.rectangle(img, (int(mid + side * 62) - 44, 22), (int(mid + side * 62) + 44, 104), colour, -1, cv2.LINE_AA)
+            self._text(img, str(self.points[i]), mid + side * 62, 86, 2.0, thick=3, middle=True)
+            self._text(img, squash.NAMES["AB"[i]], mid + side * 178, 74, 1.0, thick=2, middle=True)
+            if self.server == i:
+                cv2.circle(img, (int(mid + side * 262), 64), 7, (255, 255, 255), -1, cv2.LINE_AA)
+        if self.in_play and self.hits:
+            self._text(img, f"rally {self.hits}", 36, 60, 1.0, (200, 210, 225))
+        when, text = self.news
+        if self.over or self.now - when < 2.0:
+            self._text(img, text, mid, 152, 1.1, (255, 225, 120), 2, middle=True)
+        if keys:
+            self._text(img, "drag to look around   R new match   Q quit", mid, self.h - 22, 0.62, (225, 230, 240), middle=True)
+
+
+def run(seed, Game=chaos.Chaos, Look=Screen, name="Chaos mode: you are the villain"):
     """The live window."""
-    g = chaos.Chaos(seed)
-    screen = Screen(g)
-    name = "Chaos mode: you are the villain"
+    g = Game(seed)
+    screen = Look(g)
     cv2.namedWindow(name, cv2.WINDOW_NORMAL | cv2.WINDOW_KEEPRATIO)
     cv2.resizeWindow(name, 1280, 720)
     drag = {}
@@ -144,7 +182,12 @@ def run(seed):
             key = cv2.waitKey(max(1, int(1000 * wait))) & 0xFF
             if key in (ord("q"), 27) or cv2.getWindowProperty(name, cv2.WND_PROP_VISIBLE) < 1:
                 break
-            if ord("1") <= key <= ord("4"):
+            if key == ord("r"):
+                g = Game(int(time.time()), world=g.w)
+                screen.trails.clear()
+            elif Game is not chaos.Chaos:
+                pass                            # the other keys are for the villain
+            elif ord("1") <= key <= ord("4"):
                 g.shove(key - ord("1"))
             elif key == ord("w"):
                 g.gust()
@@ -154,8 +197,5 @@ def run(seed):
                 g.extra_ball()
             elif key == ord("n"):
                 g.fewer_balls()
-            elif key == ord("r"):
-                g = chaos.Chaos(int(time.time()), world=g.w)
-                screen.trails.clear()
     cv2.destroyAllWindows()
     return g, frames, late

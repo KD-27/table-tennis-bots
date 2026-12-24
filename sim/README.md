@@ -1,6 +1,6 @@
 # Simulation
 
-Robots stand 3.4 m apart in MuJoCo and keep a ball in the air between them. There are two games: two robots with one ball, and [four robots that swap places](#four-robots-that-swap). Nothing moves the ball except gravity, air drag and the bats.
+Robots in MuJoCo keep table tennis balls in the air between them. There are three games: two robots with one ball, [four robots that swap places](#four-robots-that-swap), and [chaos mode](#chaos-mode). Nothing moves the ball except gravity, air drag and the bats.
 
 ![Both robots facing each other](../media/pair.png)
 
@@ -8,16 +8,18 @@ Robots stand 3.4 m apart in MuJoCo and keep a ball in the air between them. Ther
 |---|---|
 | `rally.py` | Plays the game: watch it live, or test it with `--test` |
 | `swap.py` | Four robots, two balls, and the swap |
+| `chaos.py` | Chaos mode: random passes, tricks and attacks |
+| `window.py` | Draws chaos mode, with the score and the keys |
 | `robots.py` | Turns orders into wheel, steering and arm motor torques |
 | `ball.py` | Predicts the ball's flight, and aims |
-| `build_scene.py` | Writes both scenes in `model/` from `design.py` |
+| `build_scene.py` | Writes the scenes in `model/` from `design.py` |
 | `checks.py` | Compares the physics with calculations |
 | `stress.py` | Makes the game harder until it fails |
 
 ## How a pass works
 
 1. A filter works out the ball's path from position readings, 250 a second, each off by about 2 mm.
-2. The receiver predicts where the ball will fall through 0.72 m, and works out the bat angle and speed that send it back.
+2. The receiver predicts where the ball will fall to hitting height (0.72 m with two robots, 0.52 m with four), and works out the bat angle and speed that send it back.
 3. The base drives there while the arm brings the bat to that point at that moment.
 4. After each hit, the robot compares the ball's path with its plan and corrects the next one.
 
@@ -61,9 +63,10 @@ Two pairs play side by side, 1.4 m apart. Both balls are hit on the same beat, e
 | Swaps | 90 |
 | Passes | 340 |
 | Time for one swap | 1.4 s, 98% done when the balls reach the other side |
-| Closest the two swapping bases came, centre to centre | 0.73 m |
-| Furthest a base got from its path | 79 mm |
-| Fastest base speed | 2.3 m/s |
+| Closest the two swapping bases came, centre to centre | 0.74 m |
+| Furthest a base got from its path | 47 mm |
+| Fastest base speed | 2.2 m/s |
+| Most a robot leaned | 6.6° |
 | Both balls hit within | 46 ms of each other |
 
 **How fast can they swap?** Three tries of 8 seconds at each speed:
@@ -71,10 +74,50 @@ Two pairs play side by side, 1.4 m apart. Both balls are hit on the same beat, e
 | Swap time | Tries without a drop or contact |
 |---|---|
 | 1.4 s | 3 of 3 |
-| 1.2 s | 0 of 3 |
+| 1.2 s | 3 of 3 |
 | 1.1 s, 1.0 s and 0.9 s | 0 of 3 each |
 
-Below 1.4 s the tyres slide, so the robots leave their paths by more than 200 mm.
+Below 1.2 s the robots leave their paths by more than 200 mm and tip over.
+
+These numbers are better than in the v2.0 release. There the robots leaned up to 18° in a swap, which was not measured at the time. Now they hit the ball lower and slow the bat down more gently.
+
+## Chaos mode
+
+![Chaos mode](../media/chaos.webp)
+
+Four robots stand in a circle, 3.5 m across. Every hit goes to a random robot. In between, they spin, hit high lobs, keep the ball for themselves, and swap places with any other robot. Nothing is scripted: another seed gives another game. If a ball drops, a new one is thrown in after a second.
+
+Each ball is booked two hits ahead, so a robot has at least 1.15 s between two balls. Tricks go in the gaps.
+
+| Calm play, 10 random starts, 20 seconds each | Result |
+|---|---|
+| Starts with no drop and no contact | 10 of 10 |
+| Hits | 316 |
+| Swaps, spins, lobs, kept balls | 31, 10, 39, 28 |
+| Most a robot leaned | 8.2° |
+| Ball's distance from the bat's centre | 8.9 mm at worst |
+
+### You are the villain
+
+| Attack, 3 games each | Drops | Falls |
+|---|---|---|
+| Shove a robot: 450 N for 0.2 s, every 4 s | 0 | 1 |
+| Wind: 3 m/s for 2 s, every 4 s | 1 | 2 |
+| Smack a ball: 2.2 m/s sideways, every 4 s | 5 | 0 |
+| An extra ball every 4 s, up to four balls | 0 | 0 |
+| **A random attack every second, for 10 s** | **10** | **2** |
+| After those attacks stop, from 3 s later | 0 | 0 |
+
+The first four rows are games of 12 seconds, the last two are the same three games of 20 seconds. Under wind or constant attack, robots sometimes also bump into each other.
+
+What helps them survive:
+
+- **Balance:** a robot that starts to tip drives the way it leans.
+- **Saves:** a ball knocked off course goes to whichever robot can reach it.
+- **Learning only from their own mistakes:** a ball that was smacked does not change their aim.
+- **Untwisting:** an arm that got twisted in a lunge turns back to its ready pose.
+
+A robot that falls over is stood up again after 1.5 s by the program, not by itself.
 
 ## Checks
 
@@ -96,7 +139,8 @@ Below 1.4 s the tyres slide, so the robots leave their paths by more than 200 mm
 - The bounce is the same at every speed, and its 5 ms contact is longer than a real ball's, which keeps the simulation fast.
 - Motors reach their torque at once, and gears have no play.
 - The robots playing a ball share one filter for it.
-- The swap is planned in advance. A robot does not see the other one or steer around it.
+- The swap is planned in advance. A robot does not see the other one or steer around it. In chaos mode robots do keep away from each other, using exact positions.
+- In chaos mode the wind moves the balls but not the robots.
 
 ## Run it
 

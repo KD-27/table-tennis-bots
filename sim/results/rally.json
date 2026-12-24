@@ -8,6 +8,7 @@
     "worst_off_centre_mm": 1.9,
     "top_base_speed": 1.22,
     "parts_that_collided": [],
+    "most_tilt_deg": 0.2,
     "torque_limited_ms": 0
   },
   {
@@ -19,6 +20,7 @@
     "worst_off_centre_mm": 1.9,
     "top_base_speed": 1.29,
     "parts_that_collided": [],
+    "most_tilt_deg": 0.5,
     "torque_limited_ms": 0
   },
   {
@@ -30,6 +32,7 @@
     "worst_off_centre_mm": 2.1,
     "top_base_speed": 1.11,
     "parts_that_collided": [],
+    "most_tilt_deg": 0.2,
     "torque_limited_ms": 0
   },
   {
@@ -41,6 +44,7 @@
     "worst_off_centre_mm": 1.9,
     "top_base_speed": 1.25,
     "parts_that_collided": [],
+    "most_tilt_deg": 0.4,
     "torque_limited_ms": 0
   },
   {
@@ -52,6 +56,7 @@
     "worst_off_centre_mm": 2.1,
     "top_base_speed": 1.29,
     "parts_that_collided": [],
+    "most_tilt_deg": 0.5,
     "torque_limited_ms": 0
   },
   {
@@ -63,6 +68,7 @@
     "worst_off_centre_mm": 1.7,
     "top_base_speed": 1.11,
     "parts_that_collided": [],
+    "most_tilt_deg": 0.2,
     "torque_limited_ms": 0
   },
   {
@@ -74,6 +80,7 @@
     "worst_off_centre_mm": 1.9,
     "top_base_speed": 1.23,
     "parts_that_collided": [],
+    "most_tilt_deg": 0.4,
     "torque_limited_ms": 0
   },
   {
@@ -85,6 +92,7 @@
     "worst_off_centre_mm": 2.4,
     "top_base_speed": 1.31,
     "parts_that_collided": [],
+    "most_tilt_deg": 0.3,
     "torque_limited_ms": 0
   },
   {
@@ -96,6 +104,7 @@
     "worst_off_centre_mm": 2.7,
     "top_base_speed": 1.17,
     "parts_that_collided": [],
+    "most_tilt_deg": 0.3,
     "torque_limited_ms": 0
   },
   {
@@ -107,6 +116,7 @@
     "worst_off_centre_mm": 2.1,
     "top_base_speed": 1.21,
     "parts_that_collided": [],
+    "most_tilt_deg": 0.3,
     "torque_limited_ms": 0
   }
 ]

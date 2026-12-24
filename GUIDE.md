@@ -27,21 +27,41 @@ For four robots that swap places while two balls are in the air:
 .venv\Scripts\python sim\swap.py
 ```
 
-## 3. Measure how well they play
+## 3. Play chaos mode
+
+```powershell
+.venv\Scripts\python sim\chaos.py
+```
+
+Four robots pass at random and do tricks. You try to stop them:
+
+| Key | What it does |
+|---|---|
+| 1 to 4 | Shove that robot. The coloured numbers in the corner show which is which |
+| W | Wind for 2 seconds |
+| S | Smack a ball sideways |
+| B | One more ball, up to four |
+| N | One ball fewer, once one drops |
+| R | Restart |
+| Q | Quit |
+
+Drag to look around and scroll to zoom. On a slow computer the game runs slower, but it does not skip.
+
+## 4. Measure how well they play
 
 ```powershell
 .venv\Scripts\python sim\rally.py --test
 ```
 
-Ten random starts, about a minute. `sim\swap.py --test` does the same for four robots and takes a few minutes. The [simulation page](sim/README.md) explains the numbers.
+Ten random starts, about a minute. `sim\swap.py --test` does the same for four robots and takes about two minutes. `sim\chaos.py --test` tests chaos mode without a villain, and `sim\chaos.py --villain` measures each attack. The [simulation page](sim/README.md) explains the numbers.
 
-## 4. Check the physics
+## 5. Check the physics
 
 ```powershell
 .venv\Scripts\python sim\checks.py
 ```
 
-## 5. Change something
+## 6. Change something
 
 | To change | Edit | Then run |
 |---|---|---|
@@ -49,6 +69,8 @@ Ten random starts, about a minute. `sim\swap.py --test` does the same for four r
 | How high or how fast they pass | `HIT_HEIGHT` and `FLIGHT` in `sim\rally.py` | `sim\rally.py --test` |
 | How far passes wander | `ROAM` in `sim\rally.py` | `sim\rally.py --test` |
 | How fast the robots swap | `SWAP_TIME` in `sim\swap.py` | `sim\swap.py --test` |
+| How strong the villain is | `WIND`, `SHOVE` and `SMACK` in `sim\chaos.py` | `sim\chaos.py --villain` |
+| How often they do tricks | `P_LOB` and `P_SELF` in `sim\chaos.py` | `sim\chaos.py --test` |
 | How bouncy the bat is | `BOUNCE_BAT` in `sim\build_scene.py` | `sim\checks.py` |
 
-To remake the videos, run `media\film.py` and `media\film.py swap`.
+To remake the videos, run `media\film.py`, `media\film.py swap` and `media\film.py chaos`.

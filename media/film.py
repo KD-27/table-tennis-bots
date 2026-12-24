@@ -2,6 +2,7 @@
 
     python media/film.py            two robots:  media/rally.mp4 and rally.webp
     python media/film.py swap       four robots: media/swap.mp4 and swap.webp
+    python media/film.py chaos      chaos mode:  media/chaos.mp4 and chaos.webp
 """
 import os
 import sys
@@ -17,6 +18,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(HERE), "sim"))
 import robots as R  # noqa: E402
 import rally  # noqa: E402
 import swap  # noqa: E402
+import chaos  # noqa: E402
+import window  # noqa: E402
 
 EVERY, W, H = 16, 1280, 720               # one frame per 16 control steps
 FPS = 1 / (EVERY * rally.DT)               # 31.25, so the film runs at real speed
@@ -34,6 +37,43 @@ FILMS = {
               (26.8, (0, 0, 0.85), 5.6, 120, 96, -20)]),
 }
 
+# chaos mode: seed, loop, shots, and what the villain does when
+CHAOS_SEED, CHAOS_LOOP = 1, (12, 17)
+CHAOS_SHOTS = [(10, (0, 0, 0.8), 5.2, 40, 75, -26),
+               (22, (0, 0, 0.75), 5.2, 75, 118, -30),
+               (32, (0, 0, 0.65), 5.7, 118, 150, -40),
+               (40, (0, 0, 0.8), 5.2, 150, 185, -24)]
+VILLAIN = [(10.5, "shove", 1), (13.0, "gust"), (16.5, "smack"), (19.0, "shove", 3), (21.0, "extra_ball"),
+           (24.0, "smack"), (25.5, "shove", 0), (27.0, "gust"), (28.0, "smack"), (29.0, "shove", 2),
+           (30.0, "smack"), (31.5, "fewer_balls")]
+
+
+def chaos_step(g, todo):
+    """One step of the filmed game, with the villain's keys pressed on time."""
+    if todo and g.t >= todo[0][0]:
+        _, what, *who = todo.pop(0)
+        getattr(g, what)(*who)
+    g.step()
+
+
+def film_chaos():
+    g, todo = chaos.Chaos(CHAOS_SEED), list(VILLAIN)
+    screen, loop, begin = window.Screen(g, W, H), [], 0
+    out = imageio.get_writer(os.path.join(HERE, "chaos.mp4"), fps=FPS, quality=8, macro_block_size=8)
+    for end, look, dist, a0, a1, elev in CHAOS_SHOTS:
+        while g.t < end:
+            for _ in range(EVERY):
+                chaos_step(g, todo)
+            screen.view(look, dist, a0 + (a1 - a0) * (g.t - begin) / (end - begin), elev)
+            img = screen.draw(g, EVERY * rally.DT, keys=False)
+            out.append_data(img)
+            if CHAOS_LOOP[0] <= g.t < CHAOS_LOOP[1] and round(g.t * FPS) % 2 == 0:
+                loop.append(cv2.resize(img, (800, 450), interpolation=cv2.INTER_AREA))
+        begin = end
+    out.close()
+    save_loop(loop, "chaos")
+    print("score:", g.score)
+
 
 def add_trail(scene, trail):
     for i, p in enumerate(trail):
@@ -46,7 +86,15 @@ def add_trail(scene, trail):
         scene.ngeom += 1
 
 
+def save_loop(loop, name):
+    frames = [Image.fromarray(f) for f in loop]
+    frames[0].save(os.path.join(HERE, name + ".webp"), save_all=True, append_images=frames[1:],
+                   duration=round(2000 / FPS), loop=0, quality=70, method=4)
+
+
 def main(name):
+    if name == "chaos":
+        return film_chaos()
     game, seed, (l0, l1), shots = FILMS[name]
     g = game(seed=seed)
     cam, opt = mujoco.MjvCamera(), mujoco.MjvOption()
@@ -74,9 +122,7 @@ def main(name):
                     loop.append(cv2.resize(img, (800, 450), interpolation=cv2.INTER_AREA))
             begin = end
     out.close()
-    frames = [Image.fromarray(f) for f in loop]
-    frames[0].save(os.path.join(HERE, name + ".webp"), save_all=True, append_images=frames[1:],
-                   duration=round(2000 / FPS), loop=0, quality=70, method=4)
+    save_loop(loop, name)
     print("passes filmed:", g.passes, "ended:", g.over, "contacts:", sorted(g.crashes))
 
 

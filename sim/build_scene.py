@@ -2,6 +2,7 @@
 
 scene.xml: two swerve robots facing each other, and a ball.
 swap.xml:  four robots in two lanes, and a ball for each lane.
+chaos.xml: four robots in a circle, and up to four balls.
 
 Everything about the robot's size comes from design.py, so no hand editing.
 Run:  python sim/build_scene.py
@@ -17,6 +18,15 @@ import design as D  # noqa: E402
 MODEL = os.path.join(HERE, "model")
 HOME_X = 1.70                       # each robot starts this far from the middle
 LANE_Y = 0.70                       # with two pairs, each lane is this far to the side
+RING = 1.75                         # with four robots in a circle, its radius
+
+
+def ring(k):
+    """Place k (0 to 3) on the circle, facing the middle: x, y, facing in degrees."""
+    a = 45 + 90 * k
+    return RING * math.cos(math.radians(a)), RING * math.sin(math.radians(a)), a - 180
+
+
 # scene: robots (name, x, y, facing in degrees, colour) and balls (name, y, colour)
 SCENES = {
     "scene": ([("A", -HOME_X, 0, 0, "orange"), ("B", HOME_X, 0, 180, "blue")],
@@ -24,6 +34,10 @@ SCENES = {
     "swap": ([("A1", -HOME_X, LANE_Y, 0, "orange"), ("A2", -HOME_X, -LANE_Y, 0, "green"),
               ("B1", HOME_X, LANE_Y, 180, "blue"), ("B2", HOME_X, -LANE_Y, 180, "blue")],
              [("ball1", LANE_Y, "1 0.62 0.05 1"), ("ball2", -LANE_Y, "1 1 1 1")]),
+    "chaos": ([(n, *ring(k), c) for k, (n, c) in enumerate(
+                  (("R1", "orange"), ("R2", "green"), ("R3", "blue"), ("R4", "purple")))],
+              [("ball1", 0, "1 0.62 0.05 1"), ("ball2", 0.3, "1 1 1 1"),
+               ("ball3", 0.6, "1 0.35 0.65 1"), ("ball4", 0.9, "0.35 0.95 0.95 1")]),
 }
 MODULES = (("FL", 1, 1), ("FR", 1, -1), ("RL", -1, 1), ("RR", -1, -1))
 TIMESTEP = 0.0005
@@ -75,7 +89,7 @@ def robot(r, x, y, yaw_deg, accent):
     <body name="{r}_base" pos="{x} {y} {D.CHASSIS_Z}" euler="0 0 {yaw_deg}">
       <freejoint name="{r}_free"/>
       <geom class="visual" mesh="chassis" material="chassis" mass="{M['chassis']}"/>
-      <geom class="shell" type="box" size="{half} {half} {D.CHASSIS_H / 2}"/>
+      <geom name="{r}_body1" class="shell" type="box" size="{half} {half} {D.CHASSIS_H / 2}"/>
       <site name="{r}_base" size="0.005"/>{modules}
       <body name="{r}_link1" pos="{D.ARM_X} 0 {D.J1_Z}">
         {joint(r, 0, "0 0 1")}
@@ -83,14 +97,14 @@ def robot(r, x, y, yaw_deg, accent):
         <body name="{r}_link2" pos="0 0 {D.J2_Z}">
           {joint(r, 1, "0 1 0")}
           <geom class="visual" mesh="link2" material="white" mass="{M['link2']}"/>
-          <geom class="shell" type="capsule" size="0.03" fromto="0 0 0.04 0 0 {D.L_UPPER - .04}"/>
+          <geom name="{r}_body2" class="shell" type="capsule" size="0.03" fromto="0 0 0.04 0 0 {D.L_UPPER - .04}"/>
           <body name="{r}_link3" pos="0 0 {D.L_UPPER}">
             {joint(r, 2, "0 1 0")}
             <geom class="visual" mesh="link3" material="{accent}" mass="{M['link3']}"/>
             <body name="{r}_link4" pos="0 0 {D.L_J4}">
               {joint(r, 3, "0 0 1")}
               <geom class="visual" mesh="link4" material="white" mass="{M['link4']}"/>
-              <geom class="shell" type="capsule" size="0.026" fromto="0 0 0 0 0 {D.L_J5 - .03}"/>
+              <geom name="{r}_body3" class="shell" type="capsule" size="0.026" fromto="0 0 0 0 0 {D.L_J5 - .03}"/>
               <body name="{r}_link5" pos="0 0 {D.L_J5}">
                 {joint(r, 4, "0 1 0")}
                 <geom class="visual" mesh="link5" material="{accent}" mass="{M['link5']}"/>
@@ -135,6 +149,16 @@ def scene(which):
         [f'<pair geom1="{b[0]}" geom2="{r[0]}_blade" solref="{bounce(BOUNCE_BAT)}" {soft}/>'
          for b in balls for r in robots]
         + [f'<pair geom1="{b[0]}" geom2="floor" solref="{bounce(BOUNCE_FLOOR)}" {soft}/>' for b in balls])
+    if which == "chaos":        # here balls go astray, so they also bounce off robots and each other
+        names = [b[0] for b in balls]
+        solid = [(b, f"{r[0]}_body{i}") for b in names for r in robots for i in (1, 2, 3)]
+        solid += [(a, b) for i, a in enumerate(names) for b in names[i + 1:]]
+        pairs += "".join(f'\n    <pair geom1="{a}" geom2="{b}" solref="{bounce(0.5)}" {soft}/>' for a, b in solid)
+        marks = "".join(f'''
+    <geom type="cylinder" size="0.36 0.002" pos="{ring(k)[0]:.4f} {ring(k)[1]:.4f} 0.002" contype="0" conaffinity="0" rgba="0.95 0.95 0.95 0.25"/>''' for k in range(4))
+    else:
+        marks = """
+    <geom name="midline" type="box" size="0.012 2 0.0005" pos="0 0 0.0005" contype="0" conaffinity="0" rgba="0.95 0.95 0.95 0.8"/>"""
     actuator_list = "\n    ".join(actuators(r[0]) for r in robots)
     ball_bodies = "".join(f"""
     <body name="{name}" pos="{-HOME_X + 0.6} {y} 1.7">
@@ -179,6 +203,7 @@ def scene(which):
     <material name="tyre" rgba="0.07 0.07 0.08 1"/>
     <material name="white" rgba="0.90 0.91 0.93 1"/>
     <material name="orange" rgba="0.95 0.50 0.08 1"/>
+    <material name="purple" rgba="0.58 0.28 0.85 1"/>
     <material name="green" rgba="0.15 0.68 0.32 1"/>
     <material name="blue" rgba="0.10 0.45 0.90 1"/>
     <material name="wood" rgba="0.78 0.60 0.36 1"/>
@@ -191,8 +216,7 @@ def scene(which):
 
   <worldbody>
     <light pos="0 -2 5" dir="0 0.35 -1" directional="true" diffuse="0.6 0.6 0.6"/>
-    <geom name="floor" type="plane" size="8 8 0.1" material="floor" conaffinity="3" friction="1.0 0.005 0.0001"/>
-    <geom name="midline" type="box" size="0.012 2 0.0005" pos="0 0 0.0005" contype="0" conaffinity="0" rgba="0.95 0.95 0.95 0.8"/>
+    <geom name="floor" type="plane" size="8 8 0.1" material="floor" conaffinity="3" friction="1.0 0.005 0.0001"/>{marks}
     <camera name="wide" pos="0 -4.6 1.75" xyaxes="1 0 0 0 0.20 1"/>
     <camera name="corner" pos="-3.6 -2.7 2.1" xyaxes="0.6 -0.8 0 0.25 0.1875 0.95"/>
 {"".join(robot(*r) for r in robots)}

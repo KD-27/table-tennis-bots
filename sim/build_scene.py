@@ -1,4 +1,7 @@
-"""Writes sim/model/scene.xml: two swerve robots facing each other, and a ball.
+"""Writes the MuJoCo scenes in sim/model/.
+
+scene.xml: two swerve robots facing each other, and a ball.
+swap.xml:  four robots in two lanes, and a ball for each lane.
 
 Everything about the robot's size comes from design.py, so no hand editing.
 Run:  python sim/build_scene.py
@@ -11,9 +14,17 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 import design as D  # noqa: E402
 
-SCENE = os.path.join(HERE, "model", "scene.xml")
-ROBOTS = ("A", "B")
+MODEL = os.path.join(HERE, "model")
 HOME_X = 1.70                       # each robot starts this far from the middle
+LANE_Y = 0.70                       # with two pairs, each lane is this far to the side
+# scene: robots (name, x, y, facing in degrees, colour) and balls (name, y, colour)
+SCENES = {
+    "scene": ([("A", -HOME_X, 0, 0, "orange"), ("B", HOME_X, 0, 180, "blue")],
+              [("ball", 0, "1 0.62 0.05 1")]),
+    "swap": ([("A1", -HOME_X, LANE_Y, 0, "orange"), ("A2", -HOME_X, -LANE_Y, 0, "green"),
+              ("B1", HOME_X, LANE_Y, 180, "blue"), ("B2", HOME_X, -LANE_Y, 180, "blue")],
+             [("ball1", LANE_Y, "1 0.62 0.05 1"), ("ball2", -LANE_Y, "1 1 1 1")]),
+}
 MODULES = (("FL", 1, 1), ("FR", 1, -1), ("RL", -1, 1), ("RR", -1, -1))
 TIMESTEP = 0.0005
 
@@ -55,13 +66,13 @@ def joint(r, i, axis):
             f'actuatorfrcrange="{-D.ARM_TORQUE[i]} {D.ARM_TORQUE[i]}"/>')
 
 
-def robot(r, x, yaw_deg, accent):
+def robot(r, x, y, yaw_deg, accent):
     t = D.BLADE_T / 2
     M = D.MASS
     modules = "".join(module(r, *m) for m in MODULES)
     half = D.CHASSIS_HALF
     return f"""
-    <body name="{r}_base" pos="{x} 0 {D.CHASSIS_Z}" euler="0 0 {yaw_deg}">
+    <body name="{r}_base" pos="{x} {y} {D.CHASSIS_Z}" euler="0 0 {yaw_deg}">
       <freejoint name="{r}_free"/>
       <geom class="visual" mesh="chassis" material="chassis" mass="{M['chassis']}"/>
       <geom class="shell" type="box" size="{half} {half} {D.CHASSIS_H / 2}"/>
@@ -112,15 +123,25 @@ def actuators(r):
     return "\n    ".join(out)
 
 
-def scene():
+def scene(which):
+    robots, balls = SCENES[which]
     meshes = ("chassis fork wheel link1 link2 link3 link4 link5 flange "
               "bat_wood rubber_red rubber_black").split()
     assets = "\n    ".join(f'<mesh name="{m}" file="{m}.stl" scale="0.001 0.001 0.001"/>'
                            for m in meshes)
     inertia = 2 / 3 * D.BALL_M * D.BALL_R ** 2          # hollow ball
+    soft = 'solimp="1 1 0.001" condim="3" friction="0.4 0.4 0.001 0.0001 0.0001"'
     pairs = "\n    ".join(
-        f'<pair geom1="ball" geom2="{r}_blade" solref="{bounce(BOUNCE_BAT)}" '
-        f'solimp="1 1 0.001" condim="3" friction="0.4 0.4 0.001 0.0001 0.0001"/>' for r in ROBOTS)
+        [f'<pair geom1="{b[0]}" geom2="{r[0]}_blade" solref="{bounce(BOUNCE_BAT)}" {soft}/>'
+         for b in balls for r in robots]
+        + [f'<pair geom1="{b[0]}" geom2="floor" solref="{bounce(BOUNCE_FLOOR)}" {soft}/>' for b in balls])
+    actuator_list = "\n    ".join(actuators(r[0]) for r in robots)
+    ball_bodies = "".join(f"""
+    <body name="{name}" pos="{-HOME_X + 0.6} {y} 1.7">
+      <freejoint name="{name}"/>
+      <inertial pos="0 0 0" mass="{D.BALL_M}" diaginertia="{inertia:.4g} {inertia:.4g} {inertia:.4g}"/>
+      <geom name="{name}" type="sphere" size="{D.BALL_R}" rgba="{rgba}" contype="0" conaffinity="0"/>
+    </body>""" for name, y, rgba in balls)
     return f"""<!-- Written by sim/build_scene.py from design.py. Do not edit by hand. -->
 <mujoco model="table-tennis-bots">
   <compiler angle="degree" meshdir="meshes" autolimits="true"/>
@@ -144,7 +165,7 @@ def scene():
       <geom type="cylinder" contype="2" conaffinity="0" group="3" mass="0" friction="1.0 0.005 0.0001"/>
     </default>
     <default class="blade">
-      <geom type="cylinder" contype="0" conaffinity="0" group="3" mass="0" rgba="0.8 0.1 0.1 0.3"/>
+      <geom type="cylinder" contype="1" conaffinity="1" group="3" mass="0" rgba="0.8 0.1 0.1 0.3"/>
     </default>
     <default class="arm">
       <joint damping="0.3" armature="0.03"/>
@@ -158,6 +179,7 @@ def scene():
     <material name="tyre" rgba="0.07 0.07 0.08 1"/>
     <material name="white" rgba="0.90 0.91 0.93 1"/>
     <material name="orange" rgba="0.95 0.50 0.08 1"/>
+    <material name="green" rgba="0.15 0.68 0.32 1"/>
     <material name="blue" rgba="0.10 0.45 0.90 1"/>
     <material name="wood" rgba="0.78 0.60 0.36 1"/>
     <material name="red" rgba="0.80 0.07 0.07 1"/>
@@ -173,41 +195,34 @@ def scene():
     <geom name="midline" type="box" size="0.012 2 0.0005" pos="0 0 0.0005" contype="0" conaffinity="0" rgba="0.95 0.95 0.95 0.8"/>
     <camera name="wide" pos="0 -4.6 1.75" xyaxes="1 0 0 0 0.20 1"/>
     <camera name="corner" pos="-3.6 -2.7 2.1" xyaxes="0.6 -0.8 0 0.25 0.1875 0.95"/>
-{robot("A", -HOME_X, 0, "orange")}
-{robot("B", HOME_X, 180, "blue")}
-
-    <body name="ball" pos="{-HOME_X + 0.6} 0 1.7">
-      <freejoint name="ball"/>
-      <inertial pos="0 0 0" mass="{D.BALL_M}" diaginertia="{inertia:.4g} {inertia:.4g} {inertia:.4g}"/>
-      <geom name="ball" type="sphere" size="{D.BALL_R}" rgba="1 0.62 0.05 1" contype="0" conaffinity="0"/>
-    </body>
+{"".join(robot(*r) for r in robots)}
+{ball_bodies}
   </worldbody>
 
   <contact>
     {pairs}
-    <pair geom1="ball" geom2="floor" solref="{bounce(BOUNCE_FLOOR)}" solimp="1 1 0.001" condim="3" friction="0.4 0.4 0.001 0.0001 0.0001"/>
   </contact>
 
   <actuator>
-    {actuators("A")}
-    {actuators("B")}
+    {actuator_list}
   </actuator>
 </mujoco>
 """
 
 
-def main():
-    """Write the scene if it changed, so programs running side by side don't clash."""
-    os.makedirs(os.path.dirname(SCENE), exist_ok=True)
-    text = scene()
-    if os.path.exists(SCENE):
-        with open(SCENE, encoding="utf-8") as f:
+def main(which="scene"):
+    """Write a scene if it changed, so programs running side by side don't clash."""
+    os.makedirs(MODEL, exist_ok=True)
+    path, text = os.path.join(MODEL, which + ".xml"), scene(which)
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as f:
             if f.read() == text:
-                return SCENE
-    with open(SCENE, "w", encoding="utf-8", newline="\n") as f:
+                return path
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write(text)
-    return SCENE
+    return path
 
 
 if __name__ == "__main__":
-    print("wrote", main())
+    for name in SCENES:
+        print("wrote", main(name))

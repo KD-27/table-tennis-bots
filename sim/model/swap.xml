@@ -1,0 +1,442 @@
+<!-- Written by sim/build_scene.py from design.py. Do not edit by hand. -->
+<mujoco model="table-tennis-bots">
+  <compiler angle="degree" meshdir="meshes" autolimits="true"/>
+  <option timestep="0.0005" integrator="implicitfast" cone="elliptic" impratio="10"/>
+  <statistic center="0 0 0.7" extent="2.2"/>
+
+  <visual>
+    <global offwidth="1920" offheight="1080" fovy="42"/>
+    <quality shadowsize="2048"/>
+    <headlight ambient="0.35 0.35 0.35" diffuse="0.35 0.35 0.35" specular="0.1 0.1 0.1"/>
+  </visual>
+
+  <default>
+    <default class="visual">
+      <geom type="mesh" contype="0" conaffinity="0" group="2" mass="0"/>
+    </default>
+    <default class="shell">
+      <geom contype="1" conaffinity="1" group="3" mass="0" rgba="0.4 0.6 1 0.3"/>
+    </default>
+    <default class="tyre">
+      <geom type="cylinder" contype="2" conaffinity="0" group="3" mass="0" friction="1.0 0.005 0.0001"/>
+    </default>
+    <default class="blade">
+      <geom type="cylinder" contype="1" conaffinity="1" group="3" mass="0" rgba="0.8 0.1 0.1 0.3"/>
+    </default>
+    <default class="arm">
+      <joint damping="0.3" armature="0.03"/>
+    </default>
+  </default>
+
+  <asset>
+    <mesh name="chassis" file="chassis.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="fork" file="fork.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="wheel" file="wheel.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link1" file="link1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link2" file="link2.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link3" file="link3.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link4" file="link4.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link5" file="link5.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="flange" file="flange.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="bat_wood" file="bat_wood.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="rubber_red" file="rubber_red.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="rubber_black" file="rubber_black.stl" scale="0.001 0.001 0.001"/>
+    <material name="chassis" rgba="0.17 0.19 0.23 1"/>
+    <material name="metal" rgba="0.70 0.72 0.76 1" specular="0.6" shininess="0.6"/>
+    <material name="tyre" rgba="0.07 0.07 0.08 1"/>
+    <material name="white" rgba="0.90 0.91 0.93 1"/>
+    <material name="orange" rgba="0.95 0.50 0.08 1"/>
+    <material name="green" rgba="0.15 0.68 0.32 1"/>
+    <material name="blue" rgba="0.10 0.45 0.90 1"/>
+    <material name="wood" rgba="0.78 0.60 0.36 1"/>
+    <material name="red" rgba="0.80 0.07 0.07 1"/>
+    <material name="black" rgba="0.04 0.04 0.04 1"/>
+    <texture name="sky" type="skybox" builtin="gradient" rgb1="0.55 0.65 0.78" rgb2="0.12 0.15 0.22" width="256" height="1536"/>
+    <texture name="floor" type="2d" builtin="checker" rgb1="0.23 0.30 0.36" rgb2="0.26 0.34 0.40" width="512" height="512"/>
+    <material name="floor" texture="floor" texrepeat="1 1" texuniform="true" reflectance="0.08"/>
+  </asset>
+
+  <worldbody>
+    <light pos="0 -2 5" dir="0 0.35 -1" directional="true" diffuse="0.6 0.6 0.6"/>
+    <geom name="floor" type="plane" size="8 8 0.1" material="floor" conaffinity="3" friction="1.0 0.005 0.0001"/>
+    <geom name="midline" type="box" size="0.012 2 0.0005" pos="0 0 0.0005" contype="0" conaffinity="0" rgba="0.95 0.95 0.95 0.8"/>
+    <camera name="wide" pos="0 -4.6 1.75" xyaxes="1 0 0 0 0.20 1"/>
+    <camera name="corner" pos="-3.6 -2.7 2.1" xyaxes="0.6 -0.8 0 0.25 0.1875 0.95"/>
+
+    <body name="A1_base" pos="-1.7 0.7 0.12" euler="0 0 0">
+      <freejoint name="A1_free"/>
+      <geom class="visual" mesh="chassis" material="chassis" mass="14.0"/>
+      <geom class="shell" type="box" size="0.245 0.245 0.03"/>
+      <site name="A1_base" size="0.005"/>
+      <body name="A1_fork_FL" pos="0.175 0.175 -0.0700">
+        <joint name="A1_steer_FL" axis="0 0 1" damping="0.05" armature="0.005"/>
+        <geom class="visual" mesh="fork" material="metal" mass="0.8"/>
+        <body name="A1_wheel_FL">
+          <joint name="A1_drive_FL" axis="0 1 0" damping="0.01" armature="0.002"/>
+          <geom class="visual" mesh="wheel" material="tyre" mass="0.4"/>
+          <geom name="A1_tyre_FL" class="tyre" size="0.05 0.015" zaxis="0 1 0"/>
+        </body>
+      </body>
+      <body name="A1_fork_FR" pos="0.175 -0.175 -0.0700">
+        <joint name="A1_steer_FR" axis="0 0 1" damping="0.05" armature="0.005"/>
+        <geom class="visual" mesh="fork" material="metal" mass="0.8"/>
+        <body name="A1_wheel_FR">
+          <joint name="A1_drive_FR" axis="0 1 0" damping="0.01" armature="0.002"/>
+          <geom class="visual" mesh="wheel" material="tyre" mass="0.4"/>
+          <geom name="A1_tyre_FR" class="tyre" size="0.05 0.015" zaxis="0 1 0"/>
+        </body>
+      </body>
+      <body name="A1_fork_RL" pos="-0.175 0.175 -0.0700">
+        <joint name="A1_steer_RL" axis="0 0 1" damping="0.05" armature="0.005"/>
+        <geom class="visual" mesh="fork" material="metal" mass="0.8"/>
+        <body name="A1_wheel_RL">
+          <joint name="A1_drive_RL" axis="0 1 0" damping="0.01" armature="0.002"/>
+          <geom class="visual" mesh="wheel" material="tyre" mass="0.4"/>
+          <geom name="A1_tyre_RL" class="tyre" size="0.05 0.015" zaxis="0 1 0"/>
+        </body>
+      </body>
+      <body name="A1_fork_RR" pos="-0.175 -0.175 -0.0700">
+        <joint name="A1_steer_RR" axis="0 0 1" damping="0.05" armature="0.005"/>
+        <geom class="visual" mesh="fork" material="metal" mass="0.8"/>
+        <body name="A1_wheel_RR">
+          <joint name="A1_drive_RR" axis="0 1 0" damping="0.01" armature="0.002"/>
+          <geom class="visual" mesh="wheel" material="tyre" mass="0.4"/>
+          <geom name="A1_tyre_RR" class="tyre" size="0.05 0.015" zaxis="0 1 0"/>
+        </body>
+      </body>
+      <body name="A1_link1" pos="0.08 0 0.03">
+        <joint name="A1_j1" class="arm" axis="0 0 1" range="-170 170" actuatorfrcrange="-60 60"/>
+        <geom class="visual" mesh="link1" material="orange" mass="2.0"/>
+        <body name="A1_link2" pos="0 0 0.18">
+          <joint name="A1_j2" class="arm" axis="0 1 0" range="-110 110" actuatorfrcrange="-80 80"/>
+          <geom class="visual" mesh="link2" material="white" mass="1.8"/>
+          <geom class="shell" type="capsule" size="0.03" fromto="0 0 0.04 0 0 0.31"/>
+          <body name="A1_link3" pos="0 0 0.35">
+            <joint name="A1_j3" class="arm" axis="0 1 0" range="-150 150" actuatorfrcrange="-50 50"/>
+            <geom class="visual" mesh="link3" material="orange" mass="0.9"/>
+            <body name="A1_link4" pos="0 0 0.1">
+              <joint name="A1_j4" class="arm" axis="0 0 1" range="-175 175" actuatorfrcrange="-15 15"/>
+              <geom class="visual" mesh="link4" material="white" mass="0.7"/>
+              <geom class="shell" type="capsule" size="0.026" fromto="0 0 0 0 0 0.19"/>
+              <body name="A1_link5" pos="0 0 0.22">
+                <joint name="A1_j5" class="arm" axis="0 1 0" range="-120 120" actuatorfrcrange="-15 15"/>
+                <geom class="visual" mesh="link5" material="orange" mass="0.35"/>
+                <body name="A1_bat" pos="0 0 0.055">
+                  <joint name="A1_j6" class="arm" axis="0 0 1" range="-175 175" actuatorfrcrange="-8 8"/>
+                  <geom class="visual" mesh="flange" material="chassis" mass="0.13"/>
+                  <geom class="visual" mesh="bat_wood" material="wood" mass="0.17"/>
+                  <geom class="visual" mesh="rubber_red" material="red"/>
+                  <geom class="visual" mesh="rubber_black" material="black"/>
+                  <geom name="A1_blade" class="blade" size="0.075 0.0075" pos="0 0 0.15" zaxis="1 0 0"/>
+                  <site name="A1_blade" pos="0 0 0.15" size="0.004"/>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+    <body name="A2_base" pos="-1.7 -0.7 0.12" euler="0 0 0">
+      <freejoint name="A2_free"/>
+      <geom class="visual" mesh="chassis" material="chassis" mass="14.0"/>
+      <geom class="shell" type="box" size="0.245 0.245 0.03"/>
+      <site name="A2_base" size="0.005"/>
+      <body name="A2_fork_FL" pos="0.175 0.175 -0.0700">
+        <joint name="A2_steer_FL" axis="0 0 1" damping="0.05" armature="0.005"/>
+        <geom class="visual" mesh="fork" material="metal" mass="0.8"/>
+        <body name="A2_wheel_FL">
+          <joint name="A2_drive_FL" axis="0 1 0" damping="0.01" armature="0.002"/>
+          <geom class="visual" mesh="wheel" material="tyre" mass="0.4"/>
+          <geom name="A2_tyre_FL" class="tyre" size="0.05 0.015" zaxis="0 1 0"/>
+        </body>
+      </body>
+      <body name="A2_fork_FR" pos="0.175 -0.175 -0.0700">
+        <joint name="A2_steer_FR" axis="0 0 1" damping="0.05" armature="0.005"/>
+        <geom class="visual" mesh="fork" material="metal" mass="0.8"/>
+        <body name="A2_wheel_FR">
+          <joint name="A2_drive_FR" axis="0 1 0" damping="0.01" armature="0.002"/>
+          <geom class="visual" mesh="wheel" material="tyre" mass="0.4"/>
+          <geom name="A2_tyre_FR" class="tyre" size="0.05 0.015" zaxis="0 1 0"/>
+        </body>
+      </body>
+      <body name="A2_fork_RL" pos="-0.175 0.175 -0.0700">
+        <joint name="A2_steer_RL" axis="0 0 1" damping="0.05" armature="0.005"/>
+        <geom class="visual" mesh="fork" material="metal" mass="0.8"/>
+        <body name="A2_wheel_RL">
+          <joint name="A2_drive_RL" axis="0 1 0" damping="0.01" armature="0.002"/>
+          <geom class="visual" mesh="wheel" material="tyre" mass="0.4"/>
+          <geom name="A2_tyre_RL" class="tyre" size="0.05 0.015" zaxis="0 1 0"/>
+        </body>
+      </body>
+      <body name="A2_fork_RR" pos="-0.175 -0.175 -0.0700">
+        <joint name="A2_steer_RR" axis="0 0 1" damping="0.05" armature="0.005"/>
+        <geom class="visual" mesh="fork" material="metal" mass="0.8"/>
+        <body name="A2_wheel_RR">
+          <joint name="A2_drive_RR" axis="0 1 0" damping="0.01" armature="0.002"/>
+          <geom class="visual" mesh="wheel" material="tyre" mass="0.4"/>
+          <geom name="A2_tyre_RR" class="tyre" size="0.05 0.015" zaxis="0 1 0"/>
+        </body>
+      </body>
+      <body name="A2_link1" pos="0.08 0 0.03">
+        <joint name="A2_j1" class="arm" axis="0 0 1" range="-170 170" actuatorfrcrange="-60 60"/>
+        <geom class="visual" mesh="link1" material="green" mass="2.0"/>
+        <body name="A2_link2" pos="0 0 0.18">
+          <joint name="A2_j2" class="arm" axis="0 1 0" range="-110 110" actuatorfrcrange="-80 80"/>
+          <geom class="visual" mesh="link2" material="white" mass="1.8"/>
+          <geom class="shell" type="capsule" size="0.03" fromto="0 0 0.04 0 0 0.31"/>
+          <body name="A2_link3" pos="0 0 0.35">
+            <joint name="A2_j3" class="arm" axis="0 1 0" range="-150 150" actuatorfrcrange="-50 50"/>
+            <geom class="visual" mesh="link3" material="green" mass="0.9"/>
+            <body name="A2_link4" pos="0 0 0.1">
+              <joint name="A2_j4" class="arm" axis="0 0 1" range="-175 175" actuatorfrcrange="-15 15"/>
+              <geom class="visual" mesh="link4" material="white" mass="0.7"/>
+              <geom class="shell" type="capsule" size="0.026" fromto="0 0 0 0 0 0.19"/>
+              <body name="A2_link5" pos="0 0 0.22">
+                <joint name="A2_j5" class="arm" axis="0 1 0" range="-120 120" actuatorfrcrange="-15 15"/>
+                <geom class="visual" mesh="link5" material="green" mass="0.35"/>
+                <body name="A2_bat" pos="0 0 0.055">
+                  <joint name="A2_j6" class="arm" axis="0 0 1" range="-175 175" actuatorfrcrange="-8 8"/>
+                  <geom class="visual" mesh="flange" material="chassis" mass="0.13"/>
+                  <geom class="visual" mesh="bat_wood" material="wood" mass="0.17"/>
+                  <geom class="visual" mesh="rubber_red" material="red"/>
+                  <geom class="visual" mesh="rubber_black" material="black"/>
+                  <geom name="A2_blade" class="blade" size="0.075 0.0075" pos="0 0 0.15" zaxis="1 0 0"/>
+                  <site name="A2_blade" pos="0 0 0.15" size="0.004"/>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+    <body name="B1_base" pos="1.7 0.7 0.12" euler="0 0 180">
+      <freejoint name="B1_free"/>
+      <geom class="visual" mesh="chassis" material="chassis" mass="14.0"/>
+      <geom class="shell" type="box" size="0.245 0.245 0.03"/>
+      <site name="B1_base" size="0.005"/>
+      <body name="B1_fork_FL" pos="0.175 0.175 -0.0700">
+        <joint name="B1_steer_FL" axis="0 0 1" damping="0.05" armature="0.005"/>
+        <geom class="visual" mesh="fork" material="metal" mass="0.8"/>
+        <body name="B1_wheel_FL">
+          <joint name="B1_drive_FL" axis="0 1 0" damping="0.01" armature="0.002"/>
+          <geom class="visual" mesh="wheel" material="tyre" mass="0.4"/>
+          <geom name="B1_tyre_FL" class="tyre" size="0.05 0.015" zaxis="0 1 0"/>
+        </body>
+      </body>
+      <body name="B1_fork_FR" pos="0.175 -0.175 -0.0700">
+        <joint name="B1_steer_FR" axis="0 0 1" damping="0.05" armature="0.005"/>
+        <geom class="visual" mesh="fork" material="metal" mass="0.8"/>
+        <body name="B1_wheel_FR">
+          <joint name="B1_drive_FR" axis="0 1 0" damping="0.01" armature="0.002"/>
+          <geom class="visual" mesh="wheel" material="tyre" mass="0.4"/>
+          <geom name="B1_tyre_FR" class="tyre" size="0.05 0.015" zaxis="0 1 0"/>
+        </body>
+      </body>
+      <body name="B1_fork_RL" pos="-0.175 0.175 -0.0700">
+        <joint name="B1_steer_RL" axis="0 0 1" damping="0.05" armature="0.005"/>
+        <geom class="visual" mesh="fork" material="metal" mass="0.8"/>
+        <body name="B1_wheel_RL">
+          <joint name="B1_drive_RL" axis="0 1 0" damping="0.01" armature="0.002"/>
+          <geom class="visual" mesh="wheel" material="tyre" mass="0.4"/>
+          <geom name="B1_tyre_RL" class="tyre" size="0.05 0.015" zaxis="0 1 0"/>
+        </body>
+      </body>
+      <body name="B1_fork_RR" pos="-0.175 -0.175 -0.0700">
+        <joint name="B1_steer_RR" axis="0 0 1" damping="0.05" armature="0.005"/>
+        <geom class="visual" mesh="fork" material="metal" mass="0.8"/>
+        <body name="B1_wheel_RR">
+          <joint name="B1_drive_RR" axis="0 1 0" damping="0.01" armature="0.002"/>
+          <geom class="visual" mesh="wheel" material="tyre" mass="0.4"/>
+          <geom name="B1_tyre_RR" class="tyre" size="0.05 0.015" zaxis="0 1 0"/>
+        </body>
+      </body>
+      <body name="B1_link1" pos="0.08 0 0.03">
+        <joint name="B1_j1" class="arm" axis="0 0 1" range="-170 170" actuatorfrcrange="-60 60"/>
+        <geom class="visual" mesh="link1" material="blue" mass="2.0"/>
+        <body name="B1_link2" pos="0 0 0.18">
+          <joint name="B1_j2" class="arm" axis="0 1 0" range="-110 110" actuatorfrcrange="-80 80"/>
+          <geom class="visual" mesh="link2" material="white" mass="1.8"/>
+          <geom class="shell" type="capsule" size="0.03" fromto="0 0 0.04 0 0 0.31"/>
+          <body name="B1_link3" pos="0 0 0.35">
+            <joint name="B1_j3" class="arm" axis="0 1 0" range="-150 150" actuatorfrcrange="-50 50"/>
+            <geom class="visual" mesh="link3" material="blue" mass="0.9"/>
+            <body name="B1_link4" pos="0 0 0.1">
+              <joint name="B1_j4" class="arm" axis="0 0 1" range="-175 175" actuatorfrcrange="-15 15"/>
+              <geom class="visual" mesh="link4" material="white" mass="0.7"/>
+              <geom class="shell" type="capsule" size="0.026" fromto="0 0 0 0 0 0.19"/>
+              <body name="B1_link5" pos="0 0 0.22">
+                <joint name="B1_j5" class="arm" axis="0 1 0" range="-120 120" actuatorfrcrange="-15 15"/>
+                <geom class="visual" mesh="link5" material="blue" mass="0.35"/>
+                <body name="B1_bat" pos="0 0 0.055">
+                  <joint name="B1_j6" class="arm" axis="0 0 1" range="-175 175" actuatorfrcrange="-8 8"/>
+                  <geom class="visual" mesh="flange" material="chassis" mass="0.13"/>
+                  <geom class="visual" mesh="bat_wood" material="wood" mass="0.17"/>
+                  <geom class="visual" mesh="rubber_red" material="red"/>
+                  <geom class="visual" mesh="rubber_black" material="black"/>
+                  <geom name="B1_blade" class="blade" size="0.075 0.0075" pos="0 0 0.15" zaxis="1 0 0"/>
+                  <site name="B1_blade" pos="0 0 0.15" size="0.004"/>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+    <body name="B2_base" pos="1.7 -0.7 0.12" euler="0 0 180">
+      <freejoint name="B2_free"/>
+      <geom class="visual" mesh="chassis" material="chassis" mass="14.0"/>
+      <geom class="shell" type="box" size="0.245 0.245 0.03"/>
+      <site name="B2_base" size="0.005"/>
+      <body name="B2_fork_FL" pos="0.175 0.175 -0.0700">
+        <joint name="B2_steer_FL" axis="0 0 1" damping="0.05" armature="0.005"/>
+        <geom class="visual" mesh="fork" material="metal" mass="0.8"/>
+        <body name="B2_wheel_FL">
+          <joint name="B2_drive_FL" axis="0 1 0" damping="0.01" armature="0.002"/>
+          <geom class="visual" mesh="wheel" material="tyre" mass="0.4"/>
+          <geom name="B2_tyre_FL" class="tyre" size="0.05 0.015" zaxis="0 1 0"/>
+        </body>
+      </body>
+      <body name="B2_fork_FR" pos="0.175 -0.175 -0.0700">
+        <joint name="B2_steer_FR" axis="0 0 1" damping="0.05" armature="0.005"/>
+        <geom class="visual" mesh="fork" material="metal" mass="0.8"/>
+        <body name="B2_wheel_FR">
+          <joint name="B2_drive_FR" axis="0 1 0" damping="0.01" armature="0.002"/>
+          <geom class="visual" mesh="wheel" material="tyre" mass="0.4"/>
+          <geom name="B2_tyre_FR" class="tyre" size="0.05 0.015" zaxis="0 1 0"/>
+        </body>
+      </body>
+      <body name="B2_fork_RL" pos="-0.175 0.175 -0.0700">
+        <joint name="B2_steer_RL" axis="0 0 1" damping="0.05" armature="0.005"/>
+        <geom class="visual" mesh="fork" material="metal" mass="0.8"/>
+        <body name="B2_wheel_RL">
+          <joint name="B2_drive_RL" axis="0 1 0" damping="0.01" armature="0.002"/>
+          <geom class="visual" mesh="wheel" material="tyre" mass="0.4"/>
+          <geom name="B2_tyre_RL" class="tyre" size="0.05 0.015" zaxis="0 1 0"/>
+        </body>
+      </body>
+      <body name="B2_fork_RR" pos="-0.175 -0.175 -0.0700">
+        <joint name="B2_steer_RR" axis="0 0 1" damping="0.05" armature="0.005"/>
+        <geom class="visual" mesh="fork" material="metal" mass="0.8"/>
+        <body name="B2_wheel_RR">
+          <joint name="B2_drive_RR" axis="0 1 0" damping="0.01" armature="0.002"/>
+          <geom class="visual" mesh="wheel" material="tyre" mass="0.4"/>
+          <geom name="B2_tyre_RR" class="tyre" size="0.05 0.015" zaxis="0 1 0"/>
+        </body>
+      </body>
+      <body name="B2_link1" pos="0.08 0 0.03">
+        <joint name="B2_j1" class="arm" axis="0 0 1" range="-170 170" actuatorfrcrange="-60 60"/>
+        <geom class="visual" mesh="link1" material="blue" mass="2.0"/>
+        <body name="B2_link2" pos="0 0 0.18">
+          <joint name="B2_j2" class="arm" axis="0 1 0" range="-110 110" actuatorfrcrange="-80 80"/>
+          <geom class="visual" mesh="link2" material="white" mass="1.8"/>
+          <geom class="shell" type="capsule" size="0.03" fromto="0 0 0.04 0 0 0.31"/>
+          <body name="B2_link3" pos="0 0 0.35">
+            <joint name="B2_j3" class="arm" axis="0 1 0" range="-150 150" actuatorfrcrange="-50 50"/>
+            <geom class="visual" mesh="link3" material="blue" mass="0.9"/>
+            <body name="B2_link4" pos="0 0 0.1">
+              <joint name="B2_j4" class="arm" axis="0 0 1" range="-175 175" actuatorfrcrange="-15 15"/>
+              <geom class="visual" mesh="link4" material="white" mass="0.7"/>
+              <geom class="shell" type="capsule" size="0.026" fromto="0 0 0 0 0 0.19"/>
+              <body name="B2_link5" pos="0 0 0.22">
+                <joint name="B2_j5" class="arm" axis="0 1 0" range="-120 120" actuatorfrcrange="-15 15"/>
+                <geom class="visual" mesh="link5" material="blue" mass="0.35"/>
+                <body name="B2_bat" pos="0 0 0.055">
+                  <joint name="B2_j6" class="arm" axis="0 0 1" range="-175 175" actuatorfrcrange="-8 8"/>
+                  <geom class="visual" mesh="flange" material="chassis" mass="0.13"/>
+                  <geom class="visual" mesh="bat_wood" material="wood" mass="0.17"/>
+                  <geom class="visual" mesh="rubber_red" material="red"/>
+                  <geom class="visual" mesh="rubber_black" material="black"/>
+                  <geom name="B2_blade" class="blade" size="0.075 0.0075" pos="0 0 0.15" zaxis="1 0 0"/>
+                  <site name="B2_blade" pos="0 0 0.15" size="0.004"/>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+
+    <body name="ball1" pos="-1.1 0.7 1.7">
+      <freejoint name="ball1"/>
+      <inertial pos="0 0 0" mass="0.0027" diaginertia="7.2e-07 7.2e-07 7.2e-07"/>
+      <geom name="ball1" type="sphere" size="0.02" rgba="1 0.62 0.05 1" contype="0" conaffinity="0"/>
+    </body>
+    <body name="ball2" pos="-1.1 -0.7 1.7">
+      <freejoint name="ball2"/>
+      <inertial pos="0 0 0" mass="0.0027" diaginertia="7.2e-07 7.2e-07 7.2e-07"/>
+      <geom name="ball2" type="sphere" size="0.02" rgba="1 1 1 1" contype="0" conaffinity="0"/>
+    </body>
+  </worldbody>
+
+  <contact>
+    <pair geom1="ball1" geom2="A1_blade" solref="-396776 -89.2574" solimp="1 1 0.001" condim="3" friction="0.4 0.4 0.001 0.0001 0.0001"/>
+    <pair geom1="ball1" geom2="A2_blade" solref="-396776 -89.2574" solimp="1 1 0.001" condim="3" friction="0.4 0.4 0.001 0.0001 0.0001"/>
+    <pair geom1="ball1" geom2="B1_blade" solref="-396776 -89.2574" solimp="1 1 0.001" condim="3" friction="0.4 0.4 0.001 0.0001 0.0001"/>
+    <pair geom1="ball1" geom2="B2_blade" solref="-396776 -89.2574" solimp="1 1 0.001" condim="3" friction="0.4 0.4 0.001 0.0001 0.0001"/>
+    <pair geom1="ball2" geom2="A1_blade" solref="-396776 -89.2574" solimp="1 1 0.001" condim="3" friction="0.4 0.4 0.001 0.0001 0.0001"/>
+    <pair geom1="ball2" geom2="A2_blade" solref="-396776 -89.2574" solimp="1 1 0.001" condim="3" friction="0.4 0.4 0.001 0.0001 0.0001"/>
+    <pair geom1="ball2" geom2="B1_blade" solref="-396776 -89.2574" solimp="1 1 0.001" condim="3" friction="0.4 0.4 0.001 0.0001 0.0001"/>
+    <pair geom1="ball2" geom2="B2_blade" solref="-396776 -89.2574" solimp="1 1 0.001" condim="3" friction="0.4 0.4 0.001 0.0001 0.0001"/>
+    <pair geom1="ball1" geom2="floor" solref="-395438 -51.1333" solimp="1 1 0.001" condim="3" friction="0.4 0.4 0.001 0.0001 0.0001"/>
+    <pair geom1="ball2" geom2="floor" solref="-395438 -51.1333" solimp="1 1 0.001" condim="3" friction="0.4 0.4 0.001 0.0001 0.0001"/>
+  </contact>
+
+  <actuator>
+    <motor name="A1_steer_FL" joint="A1_steer_FL" ctrlrange="-8.0 8.0"/>
+    <motor name="A1_drive_FL" joint="A1_drive_FL" ctrlrange="-6.0 6.0"/>
+    <motor name="A1_steer_FR" joint="A1_steer_FR" ctrlrange="-8.0 8.0"/>
+    <motor name="A1_drive_FR" joint="A1_drive_FR" ctrlrange="-6.0 6.0"/>
+    <motor name="A1_steer_RL" joint="A1_steer_RL" ctrlrange="-8.0 8.0"/>
+    <motor name="A1_drive_RL" joint="A1_drive_RL" ctrlrange="-6.0 6.0"/>
+    <motor name="A1_steer_RR" joint="A1_steer_RR" ctrlrange="-8.0 8.0"/>
+    <motor name="A1_drive_RR" joint="A1_drive_RR" ctrlrange="-6.0 6.0"/>
+    <motor name="A1_j1" joint="A1_j1" ctrlrange="-60 60"/>
+    <motor name="A1_j2" joint="A1_j2" ctrlrange="-80 80"/>
+    <motor name="A1_j3" joint="A1_j3" ctrlrange="-50 50"/>
+    <motor name="A1_j4" joint="A1_j4" ctrlrange="-15 15"/>
+    <motor name="A1_j5" joint="A1_j5" ctrlrange="-15 15"/>
+    <motor name="A1_j6" joint="A1_j6" ctrlrange="-8 8"/>
+    <motor name="A2_steer_FL" joint="A2_steer_FL" ctrlrange="-8.0 8.0"/>
+    <motor name="A2_drive_FL" joint="A2_drive_FL" ctrlrange="-6.0 6.0"/>
+    <motor name="A2_steer_FR" joint="A2_steer_FR" ctrlrange="-8.0 8.0"/>
+    <motor name="A2_drive_FR" joint="A2_drive_FR" ctrlrange="-6.0 6.0"/>
+    <motor name="A2_steer_RL" joint="A2_steer_RL" ctrlrange="-8.0 8.0"/>
+    <motor name="A2_drive_RL" joint="A2_drive_RL" ctrlrange="-6.0 6.0"/>
+    <motor name="A2_steer_RR" joint="A2_steer_RR" ctrlrange="-8.0 8.0"/>
+    <motor name="A2_drive_RR" joint="A2_drive_RR" ctrlrange="-6.0 6.0"/>
+    <motor name="A2_j1" joint="A2_j1" ctrlrange="-60 60"/>
+    <motor name="A2_j2" joint="A2_j2" ctrlrange="-80 80"/>
+    <motor name="A2_j3" joint="A2_j3" ctrlrange="-50 50"/>
+    <motor name="A2_j4" joint="A2_j4" ctrlrange="-15 15"/>
+    <motor name="A2_j5" joint="A2_j5" ctrlrange="-15 15"/>
+    <motor name="A2_j6" joint="A2_j6" ctrlrange="-8 8"/>
+    <motor name="B1_steer_FL" joint="B1_steer_FL" ctrlrange="-8.0 8.0"/>
+    <motor name="B1_drive_FL" joint="B1_drive_FL" ctrlrange="-6.0 6.0"/>
+    <motor name="B1_steer_FR" joint="B1_steer_FR" ctrlrange="-8.0 8.0"/>
+    <motor name="B1_drive_FR" joint="B1_drive_FR" ctrlrange="-6.0 6.0"/>
+    <motor name="B1_steer_RL" joint="B1_steer_RL" ctrlrange="-8.0 8.0"/>
+    <motor name="B1_drive_RL" joint="B1_drive_RL" ctrlrange="-6.0 6.0"/>
+    <motor name="B1_steer_RR" joint="B1_steer_RR" ctrlrange="-8.0 8.0"/>
+    <motor name="B1_drive_RR" joint="B1_drive_RR" ctrlrange="-6.0 6.0"/>
+    <motor name="B1_j1" joint="B1_j1" ctrlrange="-60 60"/>
+    <motor name="B1_j2" joint="B1_j2" ctrlrange="-80 80"/>
+    <motor name="B1_j3" joint="B1_j3" ctrlrange="-50 50"/>
+    <motor name="B1_j4" joint="B1_j4" ctrlrange="-15 15"/>
+    <motor name="B1_j5" joint="B1_j5" ctrlrange="-15 15"/>
+    <motor name="B1_j6" joint="B1_j6" ctrlrange="-8 8"/>
+    <motor name="B2_steer_FL" joint="B2_steer_FL" ctrlrange="-8.0 8.0"/>
+    <motor name="B2_drive_FL" joint="B2_drive_FL" ctrlrange="-6.0 6.0"/>
+    <motor name="B2_steer_FR" joint="B2_steer_FR" ctrlrange="-8.0 8.0"/>
+    <motor name="B2_drive_FR" joint="B2_drive_FR" ctrlrange="-6.0 6.0"/>
+    <motor name="B2_steer_RL" joint="B2_steer_RL" ctrlrange="-8.0 8.0"/>
+    <motor name="B2_drive_RL" joint="B2_drive_RL" ctrlrange="-6.0 6.0"/>
+    <motor name="B2_steer_RR" joint="B2_steer_RR" ctrlrange="-8.0 8.0"/>
+    <motor name="B2_drive_RR" joint="B2_drive_RR" ctrlrange="-6.0 6.0"/>
+    <motor name="B2_j1" joint="B2_j1" ctrlrange="-60 60"/>
+    <motor name="B2_j2" joint="B2_j2" ctrlrange="-80 80"/>
+    <motor name="B2_j3" joint="B2_j3" ctrlrange="-50 50"/>
+    <motor name="B2_j4" joint="B2_j4" ctrlrange="-15 15"/>
+    <motor name="B2_j5" joint="B2_j5" ctrlrange="-15 15"/>
+    <motor name="B2_j6" joint="B2_j6" ctrlrange="-8 8"/>
+  </actuator>
+</mujoco>

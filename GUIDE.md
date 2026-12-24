@@ -21,13 +21,19 @@ python -m venv .venv
 
 A window opens and the robots start passing. Drag with the mouse to look around. Add `--seed 5` for a different start.
 
+For four robots that swap places while two balls are in the air:
+
+```powershell
+.venv\Scripts\python sim\swap.py
+```
+
 ## 3. Measure how well they play
 
 ```powershell
 .venv\Scripts\python sim\rally.py --test
 ```
 
-Ten random starts, about a minute. The [simulation page](sim/README.md) explains the numbers.
+Ten random starts, about a minute. `sim\swap.py --test` does the same for four robots and takes a few minutes. The [simulation page](sim/README.md) explains the numbers.
 
 ## 4. Check the physics
 
@@ -42,6 +48,7 @@ Ten random starts, about a minute. The [simulation page](sim/README.md) explains
 | Arm lengths, wheel size, weights, motor strength | `design.py` | `cad\build_cad.py` in FreeCAD ([how](cad/README.md)), then `sim\checks.py` |
 | How high or how fast they pass | `HIT_HEIGHT` and `FLIGHT` in `sim\rally.py` | `sim\rally.py --test` |
 | How far passes wander | `ROAM` in `sim\rally.py` | `sim\rally.py --test` |
+| How fast the robots swap | `SWAP_TIME` in `sim\swap.py` | `sim\swap.py --test` |
 | How bouncy the bat is | `BOUNCE_BAT` in `sim\build_scene.py` | `sim\checks.py` |
 
-To remake the video, run `media\film.py`.
+To remake the videos, run `media\film.py` and `media\film.py swap`.

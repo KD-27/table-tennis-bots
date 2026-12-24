@@ -29,6 +29,7 @@ Regulation size and weight: 40 mm, 2.7 g, with air drag.
 | 2 | Robots in MuJoCo | The base drives in any direction while turning, the arm follows a path, and the ball bounces and falls as calculated |
 | 3 | Passing the ball | At least 20 passes in a row from each of 10 random starts, without the ball touching the floor |
 | 4 | Version 1 release | Guide and demo video |
+| 5 | Four robots that swap | Two pairs keep two balls up while the left robots swap places every round, from each of 10 random starts, without a drop or a collision |
 
 ## Not in version 1
 

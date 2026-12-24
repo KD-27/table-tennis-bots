@@ -1,0 +1,33 @@
+{
+  "model": {
+    "robot_kg": 24.85,
+    "bat_moves_mm": 0.0,
+    "base_moves_mm": 0.02,
+    "ok": true
+  },
+  "flight": {
+    "prediction_error_mm": 2.75,
+    "aim_error_mm": 0.026,
+    "floor_bounce": 0.874,
+    "floor_bounce_set": 0.88,
+    "ok": true
+  },
+  "bat_bounce": {
+    "bat_bounce": 0.792,
+    "bat_bounce_set": 0.8,
+    "ok": true
+  },
+  "swerve": {
+    "speed_error_mm_s": 42.6,
+    "turn_error_deg_s": 3.0,
+    "tilt_deg": 0.0,
+    "ok": true
+  },
+  "arm": {
+    "path_error_mean_mm": 1.12,
+    "path_error_worst_mm": 1.46,
+    "facing_error_worst_deg": 1.66,
+    "torque_limited_steps": 0,
+    "ok": true
+  }
+}

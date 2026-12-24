@@ -15,6 +15,8 @@ KEYS = "1-4 shove a robot   W wind   S smack a ball   B extra ball   N fewer   R
 
 
 class Screen:
+    TRAIL, THICK = 18, 1.0      # length and thickness of the ball's trail
+
     def __init__(self, game, width=1280, height=720):
         self.w, self.h = width, height
         self.r = mujoco.Renderer(game.w.m, height, width)
@@ -68,10 +70,10 @@ class Screen:
             t.clear()
             return
         t.append(p)
-        del t[:-18]
+        del t[:-self.TRAIL]
         for i, q in enumerate(t):
             f = (i + 1) / len(t)
-            self._add(mujoco.mjtGeom.mjGEOM_SPHERE, [0.004 + 0.008 * f] * 3, q, [1, 0.8, 0.35, 0.1 + 0.5 * f])
+            self._add(mujoco.mjtGeom.mjGEOM_SPHERE, [self.THICK * (0.004 + 0.008 * f)] * 3, q, [1, 0.8, 0.35, 0.1 + 0.5 * f])
 
     def paint(self, keys=True):
         img = self.r.render().copy()
@@ -107,10 +109,12 @@ class Screen:
 
 class Court(Screen):
     """The same picture for squash, with a scoreboard."""
+    TRAIL, THICK = 24, 2.0
+    LOOK, FAR = (0.2, 0, 0.75), 7.3         # the whole court fits in
 
     def __init__(self, game, width=1280, height=720):
         super().__init__(game, width, height)
-        self.view((0.55, 0, 0.85), 6.6, 32, -24)
+        self.view(self.LOOK, self.FAR, 32, -24)
 
     def snapshot(self, g, dt):
         self.points, self.now, self.hits, self.server = list(g.points), g.t, g.hits, g.server

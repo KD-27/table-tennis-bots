@@ -123,6 +123,8 @@ A robot that falls over is stood up again after 1.5 s by the program, not by its
 
 ## Squash
 
+![Squash](../media/squash.webp)
+
 Two robots, one wall, first to 5 points. They take turns, and each tries to make the other one miss.
 
 **Rules:** the ball must reach the wall between the two red lines, then land inside the white lines, past the short line. It may bounce once before the other robot hits it. The winner of a point serves. If the robots bump into each other, or the ball hits the robot that is not playing, the point is played again.

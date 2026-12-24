@@ -49,7 +49,7 @@ VILLAIN = [(10.5, "shove", 1), (13.0, "gust"), (16.5, "smack"), (19.0, "shove", 
            (24.0, "smack"), (25.5, "shove", 0), (27.0, "gust"), (28.0, "smack"), (29.0, "shove", 2),
            (30.0, "smack"), (31.5, "fewer_balls")]
 
-SQUASH_SEED, SQUASH_LOOP = 3, (1, 7)       # which match, and which part becomes the loop
+SQUASH_SEED, SQUASH_LOOP = 9, (2, 8)       # which match, and which part becomes the loop
 
 
 def chaos_step(g, todo):
@@ -89,7 +89,7 @@ def film_squash():
             g.step()
         if g.winner is not None and end == np.inf:
             end = g.t + 3.5
-        screen.view((0.55, 0, 0.85), 6.4, 32 * np.cos(2 * np.pi * g.t / 50), -24)
+        screen.view(screen.LOOK, screen.FAR, 32 * np.cos(2 * np.pi * g.t / 50), -24)
         img = screen.draw(g, EVERY * rally.DT, keys=False)
         out.append_data(img)
         if SQUASH_LOOP[0] <= g.t < SQUASH_LOOP[1] and round(g.t * FPS) % 2 == 0:

@@ -129,7 +129,7 @@ def scene():
 
   <visual>
     <global offwidth="1920" offheight="1080" fovy="42"/>
-    <quality shadowsize="4096"/>
+    <quality shadowsize="2048"/>
     <headlight ambient="0.35 0.35 0.35" diffuse="0.35 0.35 0.35" specular="0.1 0.1 0.1"/>
   </visual>
 

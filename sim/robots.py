@@ -10,6 +10,8 @@ import sys
 
 # one thread per program: the matrices are tiny, and tests run side by side
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+# on Windows laptops with two graphics chips, draw with the NVIDIA one
+os.environ.setdefault("SHIM_MCCOMPAT", "0x800000001")
 
 import mujoco  # noqa: E402
 import numpy as np  # noqa: E402
@@ -155,8 +157,14 @@ class World:
         self.ball_q = self.m.joint("ball").qposadr[0]
         self.ball_v = self.m.joint("ball").dofadr[0]
         self.robots = [Robot(self, r) for r in build_scene.ROBOTS]
+        self.reset()
+
+    def reset(self):
+        """Everything back to its starting place."""
+        mujoco.mj_resetData(self.m, self.d)
         for r in self.robots:
             self.d.qpos[r.aq] = Q_READY
+            r.last_v = np.zeros(3)
         self.refresh()
 
     def refresh(self):
@@ -181,6 +189,15 @@ class World:
             pair = {int(c.geom1), int(c.geom2)}
             if self.ball_geom in pair and c.dist < 0:
                 out.add(self.m.geom((pair - {self.ball_geom}).pop()).name)
+        return out
+
+    def crashes(self):
+        """Pairs of robot parts that touch each other now (tyres on the floor don't count)."""
+        out = set()
+        for c in self.d.contact[:self.d.ncon]:
+            g = (int(c.geom1), int(c.geom2))
+            if self.floor not in g and self.ball_geom not in g and c.dist < 0:
+                out.add(tuple(sorted(self.m.body(self.m.geom_bodyid[i]).name for i in g)))
         return out
 
     def step(self):

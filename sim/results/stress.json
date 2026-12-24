@@ -1,0 +1,63 @@
+{
+  "normal, one long rally": {
+    "passes": [
+      62
+    ],
+    "never_dropped": 1,
+    "runs": 1
+  },
+  "ball seen within 10 mm": {
+    "passes": [
+      11,
+      12,
+      11
+    ],
+    "never_dropped": 3,
+    "runs": 3
+  },
+  "ball seen within 30 mm": {
+    "passes": [
+      11,
+      12,
+      11
+    ],
+    "never_dropped": 3,
+    "runs": 3
+  },
+  "passes up to 0.5 m off centre": {
+    "passes": [
+      12,
+      12,
+      12
+    ],
+    "never_dropped": 3,
+    "runs": 3
+  },
+  "passes up to 0.8 m off centre": {
+    "passes": [
+      12,
+      6,
+      12
+    ],
+    "never_dropped": 2,
+    "runs": 3
+  },
+  "shoved with 60 N every 3 s": {
+    "passes": [
+      11,
+      12,
+      12
+    ],
+    "never_dropped": 3,
+    "runs": 3
+  },
+  "shoved with 150 N every 3 s": {
+    "passes": [
+      12,
+      12,
+      12
+    ],
+    "never_dropped": 3,
+    "runs": 3
+  }
+}

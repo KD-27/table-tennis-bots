@@ -17,6 +17,10 @@
     "bat_bounce_set": 0.8,
     "ok": true
   },
+  "wall_bounce": {
+    "landing_error_worst_mm": 33.1,
+    "ok": true
+  },
   "swerve": {
     "speed_error_mm_s": 42.6,
     "turn_error_deg_s": 3.0,

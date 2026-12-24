@@ -138,6 +138,8 @@ Two robots, one wall, first to 5 points. They take turns, and each tries to make
 | Rallies played again | 8 of 82, 7 of them because the robots bumped into each other |
 | Falls | 2 |
 
+Against a robot that hits its safe shots at random, the one that picks its shots won 9 of 10 matches, 49 points to 17.
+
 - The short line is there because a soft shot that drops right at the wall could not be returned.
 - There is one wall only. A real court has four.
 - The ball is thrown to the server from the front.

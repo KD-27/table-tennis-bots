@@ -30,6 +30,7 @@ Regulation size and weight: 40 mm, 2.7 g, with air drag.
 | 3 | Passing the ball | At least 20 passes in a row from each of 10 random starts, without the ball touching the floor |
 | 4 | Version 1 release | Guide and demo video |
 | 5 | Four robots that swap | Two pairs keep two balls up while the left robots swap places every round, from each of 10 random starts, without a drop or a collision |
+| 6 | Chaos mode | Four robots pass at random and do tricks for 20 seconds from each of 10 random starts, without a drop or a collision. A person can attack them, and the effect of each attack is measured |
 
 ## Not in version 1
 

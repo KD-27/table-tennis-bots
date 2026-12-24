@@ -3,6 +3,7 @@
     python media/film.py            two robots:  media/rally.mp4 and rally.webp
     python media/film.py swap       four robots: media/swap.mp4 and swap.webp
     python media/film.py chaos      chaos mode:  media/chaos.mp4 and chaos.webp
+    python media/film.py squash     a full match: media/squash.mp4 and squash.webp
 """
 import os
 import sys
@@ -19,6 +20,7 @@ import robots as R  # noqa: E402
 import rally  # noqa: E402
 import swap  # noqa: E402
 import chaos  # noqa: E402
+import squash  # noqa: E402
 import window  # noqa: E402
 
 EVERY, W, H = 16, 1280, 720               # one frame per 16 control steps
@@ -46,6 +48,8 @@ CHAOS_SHOTS = [(10, (0, 0, 0.8), 5.2, 40, 75, -26),
 VILLAIN = [(10.5, "shove", 1), (13.0, "gust"), (16.5, "smack"), (19.0, "shove", 3), (21.0, "extra_ball"),
            (24.0, "smack"), (25.5, "shove", 0), (27.0, "gust"), (28.0, "smack"), (29.0, "shove", 2),
            (30.0, "smack"), (31.5, "fewer_balls")]
+
+SQUASH_SEED, SQUASH_LOOP = 3, (1, 7)       # which match, and which part becomes the loop
 
 
 def chaos_step(g, todo):
@@ -75,6 +79,26 @@ def film_chaos():
     print("score:", g.score)
 
 
+def film_squash():
+    """A whole match, until just after the winning point. The camera sways slowly."""
+    g = squash.Squash(SQUASH_SEED)
+    screen, loop, end = window.Court(g, W, H), [], np.inf
+    out = imageio.get_writer(os.path.join(HERE, "squash.mp4"), fps=FPS, quality=8, macro_block_size=8)
+    while g.t < end:
+        for _ in range(EVERY):
+            g.step()
+        if g.winner is not None and end == np.inf:
+            end = g.t + 3.5
+        screen.view((0.55, 0, 0.85), 6.4, 32 * np.cos(2 * np.pi * g.t / 50), -24)
+        img = screen.draw(g, EVERY * rally.DT, keys=False)
+        out.append_data(img)
+        if SQUASH_LOOP[0] <= g.t < SQUASH_LOOP[1] and round(g.t * FPS) % 2 == 0:
+            loop.append(cv2.resize(img, (800, 450), interpolation=cv2.INTER_AREA))
+    out.close()
+    save_loop(loop, "squash")
+    print("points:", g.points, "falls:", g.falls, "seconds:", round(g.t, 1))
+
+
 def add_trail(scene, trail):
     for i, p in enumerate(trail):
         if scene.ngeom >= scene.maxgeom:
@@ -95,6 +119,8 @@ def save_loop(loop, name):
 def main(name):
     if name == "chaos":
         return film_chaos()
+    if name == "squash":
+        return film_squash()
     game, seed, (l0, l1), shots = FILMS[name]
     g = game(seed=seed)
     cam, opt = mujoco.MjvCamera(), mujoco.MjvOption()

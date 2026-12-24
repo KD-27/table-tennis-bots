@@ -1,6 +1,6 @@
 # Simulation
 
-Robots in MuJoCo keep table tennis balls in the air between them. There are three games: two robots with one ball, [four robots that swap places](#four-robots-that-swap), and [chaos mode](#chaos-mode). Nothing moves the ball except gravity, air drag and the bats.
+Robots in MuJoCo keep table tennis balls in the air between them. There are four games: two robots with one ball, [four robots that swap places](#four-robots-that-swap), [chaos mode](#chaos-mode), and [squash](#squash) between two robots and a wall. Nothing moves the ball except gravity, air drag and the bats, the floor and the wall.
 
 ![Both robots facing each other](../media/pair.png)
 
@@ -9,7 +9,9 @@ Robots in MuJoCo keep table tennis balls in the air between them. There are thre
 | `rally.py` | Plays the game: watch it live, or test it with `--test` |
 | `swap.py` | Four robots, two balls, and the swap |
 | `chaos.py` | Chaos mode: random passes, tricks and attacks |
-| `window.py` | Draws chaos mode, with the score and the keys |
+| `squash.py` | Squash: rules, score, and how a robot picks its shots |
+| `court.py` | Predicts the ball off the wall and the floor, with its spin |
+| `window.py` | Draws chaos mode and squash, with the score |
 | `robots.py` | Turns orders into wheel, steering and arm motor torques |
 | `ball.py` | Predicts the ball's flight, and aims |
 | `build_scene.py` | Writes the scenes in `model/` from `design.py` |
@@ -119,6 +121,20 @@ What helps them survive:
 
 A robot that falls over is stood up again after 1.5 s by the program, not by itself.
 
+## Squash
+
+Two robots, one wall, first to 5 points. They take turns, and each tries to make the other one miss.
+
+**Rules:** the ball must reach the wall between the two red lines, then land inside the white lines, past the short line. It may bounce once before the other robot hits it. The winner of a point serves. If the robots bump into each other, or the ball hits the robot that is not playing, the point is played again.
+
+**How a robot picks a shot:** it imagines 315 shots from where it will meet the ball. For each it works out the bounces off the wall and floor, drops the ones that are not safe or that its arm cannot play, and works out how much time the other robot would have to get there. It plays the shot that leaves the least time. A serve has to be easy to return.
+
+SQUASH_RESULTS
+
+- The short line is there because a soft shot that drops right at the wall could not be returned.
+- There is one wall only. A real court has four.
+- The ball is thrown to the server from the front.
+
 ## Checks
 
 | Check | Result |
@@ -135,7 +151,7 @@ A robot that falls over is stood up again after 1.5 s by the program, not by its
 - The robots know their own position exactly. The ball's errors are random with no delay, which is kinder than a real camera.
 - The bat feels each hit, which tells the filter to expect a new direction.
 - The arm control uses the exact weights of the simulated robot. A real one would have to measure them.
-- Spin does not bend the ball's flight. The robots move the bat to avoid spin.
+- Spin does not bend the ball's flight, but in squash it does change the bounces. The robots move the bat to avoid spin.
 - The bounce is the same at every speed, and its 5 ms contact is longer than a real ball's, which keeps the simulation fast.
 - Motors reach their torque at once, and gears have no play.
 - The robots playing a ball share one filter for it.

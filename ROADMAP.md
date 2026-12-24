@@ -7,7 +7,7 @@ We work through the milestones in order, without fixed deadlines. This page reco
 
 | # | Milestone | Status | Started | Finished |
 |---|---|---|---|---|
-| 0 | Specs agreed | Waiting for approval | 2026-12-24 | |
+| 0 | Specs agreed | Done | 2026-12-24 | 2026-12-24 |
 | 1 | Robot in FreeCAD | Done | 2026-12-24 | 2026-12-24 |
 | 2 | Robots in MuJoCo | Done | 2026-12-24 | 2026-12-24 |
 | 3 | Passing the ball | Done | 2026-12-24 | 2026-12-24 |
@@ -23,4 +23,4 @@ We work through the milestones in order, without fixed deadlines. This page reco
 
 ## Log
 
-- **2026-12-24:** Project started. Draft specification written. Modelled the robot in FreeCAD. Milestone 1 finished. Put two robots in MuJoCo and checked the base, arm and ball against calculations. Milestone 2 finished. The robots kept the ball up from all 10 random starts, 220 passes without a drop. Milestone 3 finished. Found the limit: passes 0.8 m to the side are sometimes missed. Wrote the guide and recorded the video. Added a game with four robots and two balls, where the left robots swap places after every hit: 90 swaps without a drop or a collision. The fastest reliable swap is 1.4 s, limited by tyre grip. Released [v1.0](https://github.com/KD-27/table-tennis-bots/releases/tag/v1.0) with two robots and [v2.0](https://github.com/KD-27/table-tennis-bots/releases/tag/v2.0) with four. Milestones 4 and 5 finished.
+- **2026-12-24:** Project started. Draft specification written. Modelled the robot in FreeCAD. Milestone 1 finished. Put two robots in MuJoCo and checked the base, arm and ball against calculations. Milestone 2 finished. The robots kept the ball up from all 10 random starts, 220 passes without a drop. Milestone 3 finished. Found the limit: passes 0.8 m to the side are sometimes missed. Wrote the guide and recorded the video. Added a game with four robots and two balls, where the left robots swap places after every hit: 90 swaps without a drop or a collision. The fastest reliable swap is 1.4 s, limited by tyre grip. Released [v1.0](https://github.com/KD-27/table-tennis-bots/releases/tag/v1.0) with two robots and [v2.0](https://github.com/KD-27/table-tennis-bots/releases/tag/v2.0) with four. Milestones 4 and 5 finished. Specification approved. Milestone 0 finished.
